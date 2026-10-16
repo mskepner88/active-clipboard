@@ -1,0 +1,107 @@
+import XCTest
+@testable import ActiveClipboardCore
+
+final class TransformTests: XCTestCase {
+    func testAtLeastFiveTransforms() {
+        XCTAssertGreaterThanOrEqual(TransformID.allCases.count, 5)
+        let offered = Transforms.offered(
+            for: Classification(primary: .plainText, tags: [.plainText]),
+            text: "hello"
+        )
+        XCTAssertGreaterThanOrEqual(offered.count, 5)
+    }
+
+    func testPlainTextStripsHTML() {
+        let output = Transforms.apply(
+            .plainText,
+            to: TransformContext(plainText: "<p>Hello <b>there</b></p>", html: "<p>Hello <b>there</b> &amp; co</p>")
+        )
+        XCTAssertEqual(output, "Hello there & co")
+    }
+
+    func testPlainTextLeavesAlreadyPlainInput() {
+        let output = Transforms.apply(.plainText, to: TransformContext(plainText: "Leave me"))
+        XCTAssertEqual(output, "Leave me")
+    }
+
+    func testCollapseWhitespace() {
+        let output = Transforms.apply(
+            .trimWhitespace,
+            to: TransformContext(plainText: "  hello   \n\n\n  world  ")
+        )
+        XCTAssertEqual(output, "hello\n\nworld")
+    }
+
+    func testCaseTransforms() {
+        XCTAssertEqual(Transforms.apply(.uppercase, to: TransformContext(plainText: "Hello World")), "HELLO WORLD")
+        XCTAssertEqual(Transforms.apply(.lowercase, to: TransformContext(plainText: "Hello World")), "hello world")
+        XCTAssertEqual(Transforms.apply(.titleCase, to: TransformContext(plainText: "hello world")), "Hello World")
+    }
+
+    func testStripURLTrackingKeepsRealQuery() {
+        let input = "see https://example.com/a?utm_source=newsletter&id=2&fbclid=abc."
+        let output = Transforms.apply(.stripURLTracking, to: TransformContext(plainText: input))
+        XCTAssertEqual(output, "see https://example.com/a?id=2.")
+    }
+
+    func testPrettyAndMinifyJSONRoundTrip() {
+        let input = #"{"b":1,"a":[2,3]}"#
+        let pretty = Transforms.apply(.prettyJSON, to: TransformContext(plainText: input))
+        XCTAssertTrue(pretty.contains("\n"))
+        let mini = Transforms.apply(.minifyJSON, to: TransformContext(plainText: pretty))
+        XCTAssertFalse(mini.contains("\n"))
+        XCTAssertEqual(canonical(input), canonical(mini))
+        XCTAssertEqual(canonical(input), canonical(pretty))
+    }
+
+    func testInvalidJSONIsUnchanged() {
+        let input = "not json"
+        XCTAssertEqual(Transforms.apply(.prettyJSON, to: TransformContext(plainText: input)), input)
+        XCTAssertEqual(Transforms.apply(.minifyJSON, to: TransformContext(plainText: input)), input)
+    }
+
+    func testCodeFenceUsesLanguage() {
+        let output = Transforms.apply(
+            .markdownCodeFence,
+            to: TransformContext(plainText: "let x = 1", language: "swift")
+        )
+        XCTAssertEqual(output, "```swift\nlet x = 1\n```\n")
+    }
+
+    func testBlockquote() {
+        let output = Transforms.apply(.markdownBlockquote, to: TransformContext(plainText: "hello\nworld"))
+        XCTAssertEqual(output, "> hello\n> world")
+    }
+
+    func testListToCommaAndBack() {
+        let list = "- alpha\n- beta\n- gamma"
+        let comma = Transforms.apply(.listToComma, to: TransformContext(plainText: list))
+        XCTAssertEqual(comma, "alpha, beta, gamma")
+        let round = Transforms.apply(.commaToList, to: TransformContext(plainText: comma))
+        XCTAssertEqual(round, "- alpha\n- beta\n- gamma")
+    }
+
+    func testNumberedListToComma() {
+        let output = Transforms.apply(.listToComma, to: TransformContext(plainText: "1. alpha\n2. beta"))
+        XCTAssertEqual(output, "alpha, beta")
+    }
+
+    func testJSONTransformsAreOfferedForJSON() {
+        let offered = Transforms.offered(
+            for: Classification(primary: .json, tags: [.json, .code]),
+            text: #"{"a":1}"#
+        )
+        XCTAssertTrue(offered.contains(.prettyJSON))
+        XCTAssertTrue(offered.contains(.minifyJSON))
+        XCTAssertTrue(offered.contains(.stripURLTracking) == false)
+    }
+
+    private func canonical(_ text: String) -> String? {
+        guard let data = text.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data),
+              let output = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]),
+              let string = String(data: output, encoding: .utf8)
+        else { return nil }
+        return string
+    }
+}
