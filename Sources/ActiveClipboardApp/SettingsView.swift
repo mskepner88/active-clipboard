@@ -85,6 +85,25 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            Section("About") {
+                Text("Active Clipboard is free software from \(Brand.displayName).")
+                Button(Brand.buyMeACoffeeMenuTitle) {
+                    model.openBuyMeACoffee()
+                }
+                .buttonStyle(.link)
+                Text(Brand.buyMeACoffeeURL.absoluteString)
+                    .font(.caption)
+                    .textSelection(.enabled)
+                    .foregroundStyle(.secondary)
+                Button(Brand.alsoFromMenuTitle) {
+                    model.openAlsoFromSkeptacularApps()
+                }
+                .buttonStyle(.link)
+                Text("Coffee and the other \(Brand.displayName) link open in your default browser. Active Clipboard has no network client and does not send clipboard contents with them.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
             .formStyle(.grouped)
             .padding(8)

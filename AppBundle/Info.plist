@@ -7,7 +7,7 @@
 	<key>CFBundleExecutable</key>
 	<string>ActiveClipboard</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.mskepner.ActiveClipboard</string>
+	<string>com.skeptacularapps.ActiveClipboard</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 Matt Skepner / Skeptacular Apps. Licensed under the MIT License.</string>
 	<key>NSAccessibilityUsageDescription</key>
 	<string>Active Clipboard uses Accessibility to paste back into the app you were using after you release the hotkey. If you decline, the clip is copied and you can press Command-V yourself.</string>
 </dict>

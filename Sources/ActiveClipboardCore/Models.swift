@@ -475,6 +475,12 @@ public struct AppSettings: Codable, Equatable, Hashable {
     public var launchAtLogin: Bool
     public var restoreClipboardAfterPaste: Bool
     public var ai: AISettings
+    /// Recorded the first time this build launches. The coffee nudge's 14-day clock starts here.
+    public var firstLaunchAt: Date?
+    /// User-confirmed pastes of a clip, snippet, or pack.
+    public var successfulPasteCount: Int
+    /// Set when the coffee nudge is answered. It is never shown again.
+    public var coffeeNudgeDismissedForever: Bool
 
     public init(
         hotkey: HotkeyConfig = .ctrlShiftSpace,
@@ -483,7 +489,10 @@ public struct AppSettings: Codable, Equatable, Hashable {
         privacy: PrivacyPolicy = .default,
         launchAtLogin: Bool = false,
         restoreClipboardAfterPaste: Bool = true,
-        ai: AISettings = .off
+        ai: AISettings = .off,
+        firstLaunchAt: Date? = nil,
+        successfulPasteCount: Int = 0,
+        coffeeNudgeDismissedForever: Bool = false
     ) {
         self.hotkey = hotkey
         self.retentionCount = retentionCount
@@ -492,9 +501,54 @@ public struct AppSettings: Codable, Equatable, Hashable {
         self.launchAtLogin = launchAtLogin
         self.restoreClipboardAfterPaste = restoreClipboardAfterPaste
         self.ai = ai
+        self.firstLaunchAt = firstLaunchAt
+        self.successfulPasteCount = successfulPasteCount
+        self.coffeeNudgeDismissedForever = coffeeNudgeDismissedForever
     }
 
     public static let `default` = AppSettings()
+
+    private enum CodingKeys: String, CodingKey {
+        case hotkey
+        case retentionCount
+        case retentionDays
+        case privacy
+        case launchAtLogin
+        case restoreClipboardAfterPaste
+        case ai
+        case firstLaunchAt
+        case successfulPasteCount
+        case coffeeNudgeDismissedForever
+    }
+
+    /// Missing tip-jar keys keep their defaults so settings written before this version still load.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        hotkey = try container.decode(HotkeyConfig.self, forKey: .hotkey)
+        retentionCount = try container.decode(Int.self, forKey: .retentionCount)
+        retentionDays = try container.decode(Int.self, forKey: .retentionDays)
+        privacy = try container.decode(PrivacyPolicy.self, forKey: .privacy)
+        launchAtLogin = try container.decode(Bool.self, forKey: .launchAtLogin)
+        restoreClipboardAfterPaste = try container.decode(Bool.self, forKey: .restoreClipboardAfterPaste)
+        ai = try container.decode(AISettings.self, forKey: .ai)
+        firstLaunchAt = try container.decodeIfPresent(Date.self, forKey: .firstLaunchAt)
+        successfulPasteCount = try container.decodeIfPresent(Int.self, forKey: .successfulPasteCount) ?? 0
+        coffeeNudgeDismissedForever = try container.decodeIfPresent(Bool.self, forKey: .coffeeNudgeDismissedForever) ?? false
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(hotkey, forKey: .hotkey)
+        try container.encode(retentionCount, forKey: .retentionCount)
+        try container.encode(retentionDays, forKey: .retentionDays)
+        try container.encode(privacy, forKey: .privacy)
+        try container.encode(launchAtLogin, forKey: .launchAtLogin)
+        try container.encode(restoreClipboardAfterPaste, forKey: .restoreClipboardAfterPaste)
+        try container.encode(ai, forKey: .ai)
+        try container.encodeIfPresent(firstLaunchAt, forKey: .firstLaunchAt)
+        try container.encode(successfulPasteCount, forKey: .successfulPasteCount)
+        try container.encode(coffeeNudgeDismissedForever, forKey: .coffeeNudgeDismissedForever)
+    }
 }
 
 public enum SupportPaths {

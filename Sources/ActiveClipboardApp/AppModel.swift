@@ -117,6 +117,45 @@ final class AppModel: ObservableObject {
         onShowSettings?()
     }
 
+    var showsCoffeeNudge: Bool {
+        TipJarNudge.isEligible(
+            successfulPasteCount: settings.successfulPasteCount,
+            firstLaunchAt: settings.firstLaunchAt,
+            now: Date(),
+            dismissedForever: settings.coffeeNudgeDismissedForever
+        )
+    }
+
+    func noteFirstLaunchIfNeeded(now: Date = Date()) {
+        guard settings.firstLaunchAt == nil else { return }
+        updateSettings { $0.firstLaunchAt = now }
+    }
+
+    func recordSuccessfulPaste() {
+        updateSettings { $0.successfulPasteCount += 1 }
+    }
+
+    func dismissCoffeeNudge() {
+        guard !settings.coffeeNudgeDismissedForever else { return }
+        updateSettings { $0.coffeeNudgeDismissedForever = true }
+    }
+
+    /// Opens the tip jar in the default browser and retires the one-time nudge.
+    func openBuyMeACoffee() {
+        ExternalLinks.open(Brand.buyMeACoffeeURL)
+        dismissCoffeeNudge()
+    }
+
+    func openAlsoFromSkeptacularApps() {
+        ExternalLinks.open(Brand.alsoFromURL)
+    }
+
+    private func deliverPaste(_ payload: PastePayload) {
+        recordSuccessfulPaste()
+        onHidePanel?()
+        onPaste?(payload)
+    }
+
     func ingest(_ draft: ClipDraft) {
         do {
             let result = try store.ingest(draft, settings: settings)
@@ -164,9 +203,7 @@ final class AppModel: ObservableObject {
     }
 
     func paste(_ clip: Clip, transform: TransformID?) {
-        let payload = payload(for: clip, transform: transform)
-        onHidePanel?()
-        onPaste?(payload)
+        deliverPaste(payload(for: clip, transform: transform))
     }
 
     func togglePin(_ clip: Clip) {
@@ -237,8 +274,7 @@ final class AppModel: ObservableObject {
             timeZone: .current,
             values: values
         )
-        onHidePanel?()
-        onPaste?(.text(SnippetEngine.render(snippet.body, context: context)))
+        deliverPaste(.text(SnippetEngine.render(snippet.body, context: context)))
     }
 
     func newSnippet() {
@@ -320,8 +356,7 @@ final class AppModel: ObservableObject {
             return
         }
         let rendered = PackRenderer.render(pack, options: PackRenderOptions(timeZone: .current))
-        onHidePanel?()
-        onPaste?(.text(rendered))
+        deliverPaste(.text(rendered))
     }
 
     func saveCurrentPack() {
@@ -340,8 +375,7 @@ final class AppModel: ObservableObject {
     }
 
     func pasteSavedPack(_ pack: ContextPack) {
-        onHidePanel?()
-        onPaste?(.text(PackRenderer.render(pack, options: PackRenderOptions(timeZone: .current))))
+        deliverPaste(.text(PackRenderer.render(pack, options: PackRenderOptions(timeZone: .current))))
     }
 
     func deletePack(_ pack: ContextPack) {

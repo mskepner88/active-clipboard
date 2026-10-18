@@ -1,0 +1,82 @@
+name: Release
+
+# Push a tag such as v0.1.0. This job always builds the .app with scripts/build-app.sh.
+# When every signing secret listed in docs/RELEASING.md is set, it signs, notarizes,
+# staples, and attaches a DMG to a GitHub Release. Otherwise it uploads an unsigned zip
+# as a workflow artifact and does not fail.
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test
+        run: swift test
+
+      - name: Build release app
+        env:
+          ACTIVE_CLIPBOARD_VERSION: ${{ github.ref_name }}
+        run: |
+          chmod +x scripts/build-app.sh scripts/sign-release.sh
+          ./scripts/build-app.sh
+
+      - name: Sign, notarize, and staple
+        id: sign
+        env:
+          DEVELOPER_ID_CERTIFICATE_P12: ${{ secrets.DEVELOPER_ID_CERTIFICATE_P12 }}
+          DEVELOPER_ID_CERTIFICATE_PASSWORD: ${{ secrets.DEVELOPER_ID_CERTIFICATE_PASSWORD }}
+          NOTARYTOOL_APPLE_ID: ${{ secrets.NOTARYTOOL_APPLE_ID }}
+          NOTARYTOOL_TEAM_ID: ${{ secrets.NOTARYTOOL_TEAM_ID }}
+          NOTARYTOOL_APP_PASSWORD: ${{ secrets.NOTARYTOOL_APP_PASSWORD }}
+          ACTIVE_CLIPBOARD_VERSION: ${{ github.ref_name }}
+        run: |
+          missing=0
+          for name in DEVELOPER_ID_CERTIFICATE_P12 DEVELOPER_ID_CERTIFICATE_PASSWORD NOTARYTOOL_APPLE_ID NOTARYTOOL_TEAM_ID NOTARYTOOL_APP_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "Secret $name is not set."
+              missing=1
+            fi
+          done
+          if [[ "$missing" -ne 0 ]]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "Signing secrets are incomplete. An unsigned zip will be uploaded as an artifact."
+            exit 0
+          fi
+          ./scripts/sign-release.sh
+          version="${ACTIVE_CLIPBOARD_VERSION#v}"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+          echo "dmg=dist/ActiveClipboard-${version}.dmg" >> "$GITHUB_OUTPUT"
+
+      - name: Package unsigned zip
+        if: steps.sign.outputs.signed != 'true'
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          ditto -c -k --keepParent dist/ActiveClipboard.app "dist/ActiveClipboard-${version}-unsigned.zip"
+
+      - name: Upload unsigned zip artifact
+        if: steps.sign.outputs.signed != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ActiveClipboard-unsigned
+          path: dist/ActiveClipboard-*-unsigned.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: steps.sign.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          dmg="dist/ActiveClipboard-${version}.dmg"
+          gh release create "$GITHUB_REF_NAME" "$dmg" \
+            --title "Active Clipboard ${version}" \
+            --notes "Active Clipboard ${version}, from Skeptacular Apps. This DMG is signed with a Developer ID certificate, notarized, and stapled. The app is free. The tip jar is https://buymeacoffee.com/skeptacularapps"
