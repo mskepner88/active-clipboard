@@ -43,6 +43,77 @@ open dist/ActiveClipboard.app
 
 You can also open `Package.swift` in Xcode. The package declares a macOS 14 minimum. On macOS the products are the `ActiveClipboardCore` library and the `ActiveClipboard` executable. On Linux the executable target is omitted because it imports AppKit.
 
+## Using ActiveClipboardCore in another project
+
+The core library is platform-independent (Foundation only, no AppKit) and builds on macOS and Linux. Add the package as a dependency and link the `ActiveClipboardCore` target:
+
+```swift
+// Package.swift of your project
+dependencies: [
+    .package(path: "../active-clipboard") // or a git URL
+],
+targets: [
+    .target(name: "MyTarget", dependencies: ["ActiveClipboardCore"])
+]
+```
+
+```swift
+import ActiveClipboardCore
+```
+
+The examples below are real API from the library.
+
+Store and read clipboard history with `AppStore`, which keeps its files under one folder you choose:
+
+```swift
+let store = try AppStore(root: appSupportDir)
+let result = try store.ingest(
+    ClipDraft(plainText: "hello", sourceAppName: "Notes"),
+    settings: .default
+)
+let clips = store.loadClips() // newest first, deduped and classified
+```
+
+Classify a copy without storing it:
+
+```swift
+let classification = Classifier.classify(ClipInput(plainText: "func main() {}"))
+// classification.primary == .code
+```
+
+Apply a paste transform:
+
+```swift
+let cleaned = Transforms.apply(.trimWhitespace,
+    to: TransformContext(plainText: "hello   world"))
+// cleaned == "hello world"
+```
+
+Render a snippet template:
+
+```swift
+let text = SnippetEngine.render(
+    "Today is {{date}}: {{clipboard}}",
+    context: SnippetContext(clipboard: "notes", date: Date(), timeZone: .current)
+)
+```
+
+Check a draft against a privacy policy before storing:
+
+```swift
+let verdict = PrivacyFilter.verdict(for: ClipDraft(plainText: "hello"), policy: .default)
+```
+
+Search history, hash content, and check the AI network gate:
+
+```swift
+let matches = HistoryQuery.filter(clips, search: "report", kind: nil)
+let hash = ContentHash.sha256Hex("hello")
+let allowed = NetworkGate.mayContactNetwork(.default) // false unless you turned AI on
+```
+
+See `Tests/ActiveClipboardCoreTests/` for more working examples of each API.
+
 ## Permissions
 
 Accessibility is used for one thing: synthesizing ⌘V into the app that was frontmost when the panel opened. Grant it in System Settings, Privacy & Security, Accessibility, or from the in-app Settings button.
