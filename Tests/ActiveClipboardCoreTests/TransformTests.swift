@@ -38,6 +38,23 @@ final class TransformTests: XCTestCase {
         XCTAssertEqual(Transforms.apply(.titleCase, to: TransformContext(plainText: "hello world")), "Hello World")
     }
 
+    func testCaseTransformsOnNonASCII() {
+        XCTAssertEqual(Transforms.apply(.uppercase, to: TransformContext(plainText: "straße")), "STRASSE")
+        XCTAssertEqual(Transforms.apply(.lowercase, to: TransformContext(plainText: "STRASSE")), "strasse")
+        XCTAssertEqual(Transforms.apply(.uppercase, to: TransformContext(plainText: "Ελληνικά")), "ΕΛΛΗΝΙΚΆ")
+        XCTAssertEqual(Transforms.apply(.lowercase, to: TransformContext(plainText: "ΕΛΛΗΝΙΚΆ")), "ελληνικά")
+        XCTAssertEqual(Transforms.apply(.titleCase, to: TransformContext(plainText: "straße")), "Straße")
+        XCTAssertEqual(Transforms.apply(.titleCase, to: TransformContext(plainText: "straße straße")), "Straße Straße")
+    }
+
+    func testTrimWhitespaceOnNonASCII() {
+        let output = Transforms.apply(
+            .trimWhitespace,
+            to: TransformContext(plainText: "  \u{00A0}  café   \n\n\n  naïve  \t ")
+        )
+        XCTAssertEqual(output, "café\n\nnaïve")
+    }
+
     func testStripURLTrackingKeepsRealQuery() {
         let input = "see https://example.com/a?utm_source=newsletter&id=2&fbclid=abc."
         let output = Transforms.apply(.stripURLTracking, to: TransformContext(plainText: input))
