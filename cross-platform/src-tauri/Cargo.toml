@@ -1,0 +1,36 @@
+[package]
+name = "active-clipboard-app"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Active Clipboard tray app for Linux and Windows."
+license = "MIT"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "=2.6.3", features = [] }
+
+[dependencies]
+active-clipboard-core = { path = "../core" }
+arboard = "=3.4.1"
+chrono = { version = "=0.4.39", default-features = false, features = ["clock", "std"] }
+enigo = "=0.2.1"
+opener = "=0.7.2"
+png = "=0.17.14"
+serde = { version = "=1.0.217", features = ["derive"] }
+serde_json = "=1.0.138"
+# Pinned together. Newer tauri-runtime 2.12 breaks tauri 2.11's monitor APIs.
+tauri = { version = "=2.11.6", features = ["tray-icon"] }
+tauri-plugin-global-shortcut = "=2.3.2"
+tauri-runtime = "=2.11.3"
+tauri-runtime-wry = "=2.11.4"
+tauri-utils = "=2.9.3"
+uuid = { version = "=1.11.0", features = ["v4"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.59.0", features = [
+  "Win32_Foundation",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_System_Threading",
+  "Win32_System_ProcessStatus",
+] }

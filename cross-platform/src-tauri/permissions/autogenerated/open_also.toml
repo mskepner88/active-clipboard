@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-open-also"
+description = "Enables the open_also command without any pre-configured scope."
+commands.allow = ["open_also"]
+
+[[permission]]
+identifier = "deny-open-also"
+description = "Denies the open_also command without any pre-configured scope."
+commands.deny = ["open_also"]

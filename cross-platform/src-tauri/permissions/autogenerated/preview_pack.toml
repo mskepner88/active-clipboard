@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-preview-pack"
+description = "Enables the preview_pack command without any pre-configured scope."
+commands.allow = ["preview_pack"]
+
+[[permission]]
+identifier = "deny-preview-pack"
+description = "Denies the preview_pack command without any pre-configured scope."
+commands.deny = ["preview_pack"]

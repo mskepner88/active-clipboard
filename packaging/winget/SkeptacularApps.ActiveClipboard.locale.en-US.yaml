@@ -1,0 +1,18 @@
+PackageIdentifier: SkeptacularApps.ActiveClipboard
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: Skeptacular Apps
+PublisherUrl: https://github.com/mskepner88
+PackageName: Active Clipboard
+PackageUrl: https://github.com/mskepner88/active-clipboard
+License: MIT
+LicenseUrl: https://github.com/mskepner88/active-clipboard/blob/main/LICENSE
+ShortDescription: Clipboard history, snippets, and context packs. Free, from Skeptacular Apps.
+Description: Active Clipboard keeps clipboard history, prompt snippets, and context packs on this computer. It does not include a network client. Buy Me a Coffee is the only payment method.
+Moniker: active-clipboard
+Tags:
+  - clipboard
+  - snippets
+  - productivity
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

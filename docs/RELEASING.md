@@ -13,16 +13,20 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-`.github/workflows/release.yml` runs on a GitHub-hosted macOS runner for tags that look like `vMAJOR.MINOR.PATCH`. The package deployment target stays macOS 14.
+`.github/workflows/release.yml` runs on a GitHub-hosted macOS runner for tags that look like `vMAJOR.MINOR.PATCH`. The package deployment target stays macOS 14. The same tag also builds the Linux and Windows tray app.
 
 ## What the workflow does
 
 1. `swift test`
 2. `scripts/build-app.sh`, with `ACTIVE_CLIPBOARD_VERSION` set from the tag (the leading `v` is removed and written into the app's short version and bundle version)
 3. If every signing secret below is set, `scripts/sign-release.sh` signs the `.app` with the Developer ID Application identity inside the certificate, builds `dist/ActiveClipboard-<version>.dmg`, notarizes that DMG with `notarytool`, staples the ticket, and attaches the DMG to a GitHub Release for the tag
-4. If any of those secrets is missing, the job still succeeds. It uploads `dist/ActiveClipboard-<version>-unsigned.zip` as a workflow artifact named `ActiveClipboard-unsigned`. It does not create a GitHub Release in that case
+4. If any of those secrets is missing, the macOS job still succeeds. It uploads `dist/ActiveClipboard-<version>-unsigned.zip` as a workflow artifact named `ActiveClipboard-unsigned`. It does not create a GitHub Release in that case
+5. The Linux job runs the Rust contract tests and `tauri build` for an unsigned `.deb` and an AppImage. The Windows job does the same for an unsigned NSIS installer
+6. When the macOS signing secrets are complete, a publish job attaches the DMG, the `.deb`, the AppImage, and the NSIS installer to one GitHub Release. When they are not, the Linux and Windows packages stay as workflow artifacts and no Release is created
 
 Signing uses the hardened runtime and a secure timestamp. The app is not sandboxed.
+
+Linux packages are not GPG-signed. The Windows installer is not Authenticode-signed. Both are TODOs in `.github/workflows/release.yml`. Unsigned is the current release shape.
 
 ## Secrets
 
@@ -60,6 +64,48 @@ After the tap exists, install with:
 brew tap skeptacularapps/tap
 brew install --cask active-clipboard
 ```
+
+## Linux packages
+
+The tag workflow installs WebKitGTK and builds from `cross-platform/`:
+
+```
+npx tauri build --bundles deb,appimage
+```
+
+Artifacts land under `cross-platform/src-tauri/target/release/bundle/deb/` and `.../appimage/`. Install the `.deb` with apt. For the AppImage, mark it executable and run it. If FUSE is missing, set `APPIMAGE_EXTRACT_AND_RUN=1`.
+
+To build the same package on a Debian or Ubuntu machine, install the libraries listed in the README, then from `cross-platform` run `npm install` and the `tauri build` command above as two separate commands.
+
+## Windows installer
+
+The tag workflow, on `windows-latest`, runs:
+
+```
+npx tauri build --bundles nsis
+```
+
+The setup executable is under `cross-platform/src-tauri/target/release/bundle/nsis/`. Tauri names it from the product name, for example `Active Clipboard_0.1.0_x64-setup.exe`.
+
+In PowerShell, from the folder that contains that file:
+
+```
+Start-Process -FilePath ".\Active Clipboard_0.1.0_x64-setup.exe"
+```
+
+Replace the version with the tag you built. SmartScreen warns because the file is unsigned.
+
+### winget and Scoop templates
+
+[`packaging/winget/`](../packaging/winget/) is a three-file winget manifest for `SkeptacularApps.ActiveClipboard`, installer type `nullsoft`. [`packaging/scoop/active-clipboard.json`](../packaging/scoop/active-clipboard.json) is the Scoop bucket template.
+
+Neither is published. Before a winget or Scoop submission:
+
+```
+Get-FileHash ".\Active Clipboard_0.1.0_x64-setup.exe" -Algorithm SHA256
+```
+
+Put that hash in place of `REPLACE_WITH_THE_INSTALLER_SHA256`, and point the URL at the real release asset. Authenticode signing is still a TODO.
 
 ## Unsigned builds
 

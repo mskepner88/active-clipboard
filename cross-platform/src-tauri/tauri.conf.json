@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Active Clipboard",
+  "version": "0.1.0",
+  "identifier": "com.skeptacularapps.ActiveClipboard",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Active Clipboard",
+        "width": 460,
+        "height": 740,
+        "minWidth": 380,
+        "minHeight": 520,
+        "visible": false,
+        "resizable": true,
+        "decorations": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "appimage", "nsis"],
+    "publisher": "Skeptacular Apps",
+    "copyright": "Copyright © 2026 Matt Skepner / Skeptacular Apps. Licensed under the MIT License.",
+    "category": "Utility",
+    "shortDescription": "Clipboard history, snippets, and context packs.",
+    "longDescription": "Active Clipboard keeps clipboard history, prompt snippets, and context packs on this computer. It is free, from Skeptacular Apps, and it does not include a network client.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}
