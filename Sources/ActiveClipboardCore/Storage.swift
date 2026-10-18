@@ -21,6 +21,14 @@ public enum StoreError: Error, Equatable {
     case message(String)
 }
 
+extension StoreError: LocalizedError {
+    public var errorDescription: String? {
+        switch self {
+        case .message(let text): return text
+        }
+    }
+}
+
 public final class AppStore {
     public let root: URL
 
@@ -332,6 +340,10 @@ enum JSONFiles {
 
     static func write<T: Encodable>(_ value: T, to url: URL) throws {
         let data = try encoder().encode(value)
-        try data.write(to: url, options: .atomic)
+        do {
+            try data.write(to: url, options: .atomic)
+        } catch {
+            throw StoreError.message("Could not save \(url.lastPathComponent). Check that the folder exists and you have permission to write to it. (\(error.localizedDescription))")
+        }
     }
 }

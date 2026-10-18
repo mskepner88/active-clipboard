@@ -18,6 +18,18 @@ final class StorageTests: XCTestCase {
         super.tearDown()
     }
 
+    func testSaveFailureGivesActionableMessage() throws {
+        let missing = root.appendingPathComponent("gone", isDirectory: true)
+        XCTAssertThrowsError(try JSONFiles.write([Clip](), to: missing.appendingPathComponent("history.json"))) { error in
+            guard case StoreError.message(let text) = error else {
+                return XCTFail("expected StoreError.message, got \(error)")
+            }
+            XCTAssertTrue(text.contains("Could not save history.json"))
+            XCTAssertTrue(text.contains("permission"))
+            XCTAssertEqual((error as NSError).localizedDescription, text)
+        }
+    }
+
     func testHistorySurvivesReloadAndPinsSortFirst() throws {
         let older = Fixtures.date("2026-10-16T15:00:00Z")
         let newer = Fixtures.date("2026-10-16T15:05:00Z")
