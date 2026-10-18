@@ -40,6 +40,26 @@ struct MenuContent: View {
                 .frame(maxHeight: 520)
             }
             Divider().padding(.vertical, 4)
+            if model.showsCoffeeNudge {
+                CoffeeNudgeCard(
+                    onBuy: {
+                        closeMenu()
+                        model.openBuyMeACoffee()
+                    },
+                    onNotNow: {
+                        closeMenu()
+                        model.dismissCoffeeNudge()
+                    }
+                )
+                .padding(.bottom, 4)
+            }
+            menuButton(Brand.buyMeACoffeeMenuTitle) {
+                model.openBuyMeACoffee()
+            }
+            menuButton(Brand.alsoFromMenuTitle) {
+                model.openAlsoFromSkeptacularApps()
+            }
+            Divider().padding(.vertical, 4)
             menuButton("Settings…") {
                 model.showSettings()
             }
@@ -156,6 +176,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         try? model.store.seedSampleSnippetIfEmpty()
+        model.noteFirstLaunchIfNeeded()
         model.reload()
         hud = HUDController()
         panel = HistoryPanelController(model: model)

@@ -13,6 +13,14 @@ struct PanelView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if model.showsCoffeeNudge {
+                CoffeeNudgeCard(
+                    onBuy: { model.openBuyMeACoffee() },
+                    onNotNow: { model.dismissCoffeeNudge() }
+                )
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
+            }
             Divider()
             switch model.tab {
             case .history:
