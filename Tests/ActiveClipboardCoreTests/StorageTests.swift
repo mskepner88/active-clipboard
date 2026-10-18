@@ -186,6 +186,23 @@ final class StorageTests: XCTestCase {
         XCTAssertTrue(store.loadPacks().isEmpty)
     }
 
+    func testCorruptHistoryAndSettingsFallBackWithDiagnostics() throws {
+        try "not json".data(using: .utf8)!.write(to: store.historyURL)
+        XCTAssertTrue(store.loadClips().isEmpty)
+
+        try "{ broken".data(using: .utf8)!.write(to: store.settingsURL)
+        XCTAssertEqual(store.loadSettings(), .default)
+
+        let bad = store.snippetsURL.appendingPathComponent("bad.md")
+        try FileManager.default.createDirectory(at: store.snippetsURL, withIntermediateDirectories: true)
+        try "".data(using: .utf8)!.write(to: bad)
+        let loaded = store.loadSnippets()
+        XCTAssertTrue(loaded.snippets.isEmpty)
+        XCTAssertEqual(loaded.errors.count, 1)
+        XCTAssertTrue(loaded.errors[0].contains("bad.md"))
+        XCTAssertTrue(loaded.errors[0].contains("is empty"))
+    }
+
     func testSearchFiltersByKindAndText() throws {
         let now = Fixtures.date("2026-10-16T15:00:00Z")
         _ = try store.ingest(ClipDraft(plainText: "https://example.com/docs"), settings: .default, now: now)
