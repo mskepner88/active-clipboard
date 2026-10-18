@@ -1,0 +1,256 @@
+{
+  "brand": {
+    "displayName": "Skeptacular Apps",
+    "buyMeACoffeeURL": "https://buymeacoffee.com/skeptacularapps",
+    "alsoFromURL": "https://github.com/mskepner88/token-usage-monitor",
+    "buyMeACoffeeMenuTitle": "Buy me a coffee ($5)",
+    "alsoFromMenuTitle": "Also from Skeptacular Apps",
+    "bundleIdentifier": "com.skeptacularapps.ActiveClipboard",
+    "homebrewTap": "skeptacularapps/tap",
+    "nudgeMessage": "Active Clipboard is free. If it's saved you some time, a $5 coffee keeps it that way.",
+    "nudgeBuy": "Buy a coffee",
+    "nudgeDismiss": "Not now",
+    "pasteThreshold": 100,
+    "dayThreshold": 14
+  },
+  "classify": [
+    {"name": "url", "plainText": "https://example.com/docs", "primary": "url", "tags": ["url"], "isSensitive": false},
+    {"name": "email", "plainText": "ada@example.com", "primary": "email", "tags": ["email"], "isSensitive": false},
+    {"name": "phone", "plainText": "+1 (415) 555-1212", "primary": "phone", "tags": ["phone"], "isSensitive": false},
+    {"name": "iso-date-not-phone", "plainText": "2026-10-16", "primary": "date", "tags": ["date"], "isSensitive": false},
+    {"name": "written-date", "plainText": "October 16, 2026", "primary": "date", "tags": ["date"], "isSensitive": false},
+    {"name": "number", "plainText": "1,234.50", "primary": "number", "tags": ["number"], "isSensitive": false},
+    {"name": "hex-short", "plainText": "#f80", "primary": "color", "tags": ["color"], "colorHex": "#FF8800", "isSensitive": false},
+    {"name": "rgb", "plainText": "rgb(255, 136, 0)", "primary": "color", "tags": ["color"], "colorHex": "#FF8800", "isSensitive": false},
+    {"name": "rgba", "plainText": "rgba(255, 136, 0, 0.5)", "primary": "color", "tags": ["color"], "colorHex": "#FF880080", "isSensitive": false},
+    {"name": "hsl", "plainText": "hsl(0, 100%, 50%)", "primary": "color", "tags": ["color"], "colorHex": "#FF0000", "isSensitive": false},
+    {"name": "json", "plainText": "{\"b\":1,\"a\":[2,3]}", "primary": "json", "tags": ["json", "code"], "language": "json", "isSensitive": false},
+    {"name": "swift", "plainText": "import Foundation\n\nfunc hello() -> String {\n    let name: String = \"Ada\"\n    return name\n}", "primary": "code", "tags": ["code"], "language": "swift", "isSensitive": false},
+    {"name": "python", "plainText": "def greet():\n    print(\"hi\")\n", "primary": "code", "tags": ["code"], "language": "python", "isSensitive": false},
+    {"name": "go", "plainText": "package main\n\nfunc main() {\n    fmt.Println(\"hi\")\n}", "primary": "code", "tags": ["code"], "language": "go", "isSensitive": false},
+    {"name": "markdown", "plainText": "# Title\n\nHello **world** and [docs](https://example.com).\n", "primary": "markdown", "tags": ["url", "markdown"], "isSensitive": false},
+    {"name": "path", "plainText": "/Users/matt/Desktop/notes.txt", "primary": "filePath", "tags": ["filePath"], "isSensitive": false},
+    {"name": "windows-path", "plainText": "C:\\Users\\matt\\notes.txt", "primary": "filePath", "tags": ["filePath"], "isSensitive": false},
+    {"name": "plain", "plainText": "just a sentence about lunch", "primary": "plainText", "tags": ["plainText"], "isSensitive": false},
+    {"name": "url-inside-sentence", "plainText": "see https://example.com/a today", "primary": "plainText", "tags": ["url", "plainText"], "isSensitive": false},
+    {"name": "image", "hasImage": true, "primary": "image", "tags": ["image"], "isSensitive": false},
+    {"name": "files", "filePaths": ["/tmp/a.txt", "/tmp/b.txt"], "primary": "file", "tags": ["file"], "isSensitive": false},
+    {"name": "fenced-swift", "plainText": "```swift\nlet x = 1\n```\n", "primary": "code", "tags": ["code"], "language": "swift", "isSensitive": false},
+    {"name": "braces", "plainText": "function(){ return 1; }", "primary": "code", "tags": ["code"], "isSensitive": false},
+    {"name": "dominant-secret", "plainText": "AKIAIOSFODNN7EXAMPLE", "primary": "sensitive", "tags": ["sensitive"], "isSensitive": true, "secretKind": "awsAccessKey"},
+    {"name": "secret-in-prose", "plainText": "please rotate AKIAIOSFODNN7EXAMPLE before Friday's review meeting", "primary": "plainText", "tags": ["sensitive", "plainText"], "isSensitive": true, "secretKind": "awsAccessKey"}
+  ],
+  "privacy": [
+    {"name": "aws", "text": "AKIAIOSFODNN7EXAMPLE", "kinds": ["awsAccessKey"], "masked": "••••••••"},
+    {"name": "github", "text": "ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "kinds": ["githubToken"], "masked": "••••••••"},
+    {"name": "openai", "text": "sk-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "kinds": ["openaiKey"], "masked": "••••••••"},
+    {"name": "stripe", "text": "sk_live_cccccccccccccccccccccccc", "kinds": ["stripeSecret"], "masked": "••••••••"},
+    {"name": "slack", "text": "xoxb-1234567890-abcdefghij", "kinds": ["slackToken"], "masked": "••••••••"},
+    {"name": "assignment", "text": "api_key=abcd1234WXYZ99", "kinds": ["assignment"], "masked": "api_key=••••••••"},
+    {"name": "bearer", "text": "Bearer abcdefghijklmnop", "kinds": ["bearer"], "masked": "Bearer ••••••••"},
+    {"name": "private-key", "text": "-----BEGIN PRIVATE KEY-----\nabcdefghijklmnop\n-----END PRIVATE KEY-----", "kinds": ["privateKey"], "masked": "••••••••"},
+    {"name": "password-sentence", "text": "my password is correct", "kinds": []},
+    {"name": "short-assignment", "text": "api_key=abcd", "kinds": []},
+    {"name": "token-sentence", "text": "the token expires tomorrow", "kinds": []}
+  ],
+  "verdicts": [
+    {"name": "concealed", "plainText": "secret", "pasteboardTypes": ["org.nspasteboard.ConcealedType"], "result": "rejected", "reason": "concealed"},
+    {"name": "transient", "plainText": "temp", "pasteboardTypes": ["public.utf8-plain-text", "org.nspasteboard.TransientType"], "result": "rejected", "reason": "transient"},
+    {"name": "auto", "plainText": "gen", "pasteboardTypes": ["org.nspasteboard.AutoGeneratedType"], "result": "rejected", "reason": "autoGenerated"},
+    {"name": "bundle", "plainText": "hunter2", "sourceAppName": "Notes", "sourceBundleID": "com.1password.1password", "result": "rejected", "reason": "deniedApp"},
+    {"name": "app-prefix", "plainText": "hunter2", "sourceAppName": "1Password 8", "sourceBundleID": "com.example.other", "result": "rejected", "reason": "deniedApp"},
+    {"name": "app-case", "plainText": "hunter2", "sourceAppName": "bitwarden", "result": "rejected", "reason": "deniedApp"},
+    {"name": "allowed", "plainText": "hello", "sourceAppName": "Notes", "sourceBundleID": "com.apple.Notes", "result": "allowed", "sensitive": false}
+  ],
+  "transforms": [
+    {"name": "plain-html", "id": "plainText", "plainText": "<p>Hello <b>there</b></p>", "html": "<p>Hello <b>there</b> &amp; co</p>", "expected": "Hello there & co"},
+    {"name": "plain-already", "id": "plainText", "plainText": "Leave me", "expected": "Leave me"},
+    {"name": "collapse", "id": "trimWhitespace", "plainText": "  hello   \n\n\n  world  ", "expected": "hello\n\nworld"},
+    {"name": "upper", "id": "uppercase", "plainText": "Hello World", "expected": "HELLO WORLD"},
+    {"name": "lower", "id": "lowercase", "plainText": "Hello World", "expected": "hello world"},
+    {"name": "title", "id": "titleCase", "plainText": "hello world", "expected": "Hello World"},
+    {"name": "tracking", "id": "stripURLTracking", "plainText": "see https://example.com/a?utm_source=newsletter&id=2&fbclid=abc.", "expected": "see https://example.com/a?id=2."},
+    {"name": "pretty-json", "id": "prettyJSON", "plainText": "{\"b\":1,\"a\":[2,3]}", "expected": "{\n  \"a\" : [\n    2,\n    3\n  ],\n  \"b\" : 1\n}"},
+    {"name": "minify-json", "id": "minifyJSON", "plainText": "{\n  \"a\" : [\n    2,\n    3\n  ],\n  \"b\" : 1\n}", "expected": "{\"a\":[2,3],\"b\":1}"},
+    {"name": "invalid-json", "id": "prettyJSON", "plainText": "not json", "expected": "not json"},
+    {"name": "fence", "id": "markdownCodeFence", "plainText": "let x = 1", "language": "swift", "expected": "```swift\nlet x = 1\n```\n"},
+    {"name": "quote", "id": "markdownBlockquote", "plainText": "hello\nworld", "expected": "> hello\n> world"},
+    {"name": "list", "id": "listToComma", "plainText": "- alpha\n- beta\n- gamma", "expected": "alpha, beta, gamma"},
+    {"name": "comma", "id": "commaToList", "plainText": "alpha, beta, gamma", "expected": "- alpha\n- beta\n- gamma"},
+    {"name": "numbered", "id": "listToComma", "plainText": "1. alpha\n2. beta", "expected": "alpha, beta"}
+  ],
+  "offered": [
+    {"name": "plain", "text": "hello", "primary": "plainText", "tags": ["plainText"], "ids": ["plainText", "trimWhitespace", "uppercase", "lowercase", "titleCase", "markdownCodeFence", "markdownBlockquote", "listToComma", "commaToList"]},
+    {"name": "json", "text": "{\"a\":1}", "primary": "json", "tags": ["json", "code"], "ids": ["plainText", "trimWhitespace", "uppercase", "lowercase", "titleCase", "markdownCodeFence", "markdownBlockquote", "listToComma", "commaToList", "prettyJSON", "minifyJSON"]},
+    {"name": "url", "text": "https://example.com/a?utm_source=x", "primary": "url", "tags": ["url"], "ids": ["plainText", "trimWhitespace", "uppercase", "lowercase", "titleCase", "stripURLTracking", "markdownCodeFence", "markdownBlockquote", "listToComma", "commaToList"]}
+  ],
+  "snippets": [
+    {"name": "variables", "template": "Hi {{ name }}, {{clipboard}} then {{name}} and {{date}}", "names": ["name", "clipboard", "date"], "userNames": ["name"]},
+    {"name": "render", "template": "{{name}} | {{clipboard}} | {{date}} | {{selection}} | {{missing}}", "clipboard": "copied line", "selection": "", "date": "2026-10-16T15:04:00Z", "timeZoneOffsetSeconds": 0, "values": {"name": "Ada", "date": "override"}, "expected": "Ada | copied line | override |  | {{missing}}"},
+    {"name": "date-zone", "template": "{{date}}", "date": "2026-10-16T03:30:00Z", "timeZoneOffsetSeconds": -28800, "expected": "2026-10-15"},
+    {"name": "not-variables", "template": "not {name} and {{{name}}", "names": []}
+  ],
+  "snippetFile": {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "title": "Review: \"careful\"",
+    "body": "Look at {{code}}\n\nNotes stay.",
+    "tags": ["review", "code"],
+    "notes": "Use when: reviewing a diff",
+    "created": "2026-10-16T15:04:00Z",
+    "updated": "2026-10-16T16:00:00Z",
+    "filename": "review-550e8400.md",
+    "serialized": "---\nid: 550E8400-E29B-41D4-A716-446655440000\ntitle: \"Review: \\\"careful\\\"\"\ntags: [\"review\", \"code\"]\nnotes: \"Use when: reviewing a diff\"\ncreated: 2026-10-16T15:04:00Z\nupdated: 2026-10-16T16:00:00Z\n---\n\nLook at {{code}}\n\nNotes stay.\n"
+  },
+  "snippetLoose": {"filename": "standup.md", "text": "Hello {{team}}\n", "title": "standup", "body": "Hello {{team}}"},
+  "filename": {"title": "Task handoff", "id": "550e8400-e29b-41d4-a716-446655440000", "expected": "task-handoff-550e8400.md"},
+  "promote": {"text": "Remember the milk", "title": "Remember the milk", "body": "Remember the milk", "tags": ["Text"], "notes": "Promoted from the clipboard.", "filenamePrefix": "remember-the-milk-", "filenameSuffix": ".md"},
+  "promoteSecret": {"text": "AKIAIOSFODNN7EXAMPLE", "refused": true},
+  "packs": [
+    {
+      "name": "plain",
+      "title": "Research",
+      "template": "plainBundle",
+      "timeZoneOffsetSeconds": 0,
+      "clips": [
+        {"id": "00000000-0000-0000-0000-0000000000a1", "text": "Alpha body", "source": "Safari", "at": "2026-10-16T15:04:00Z"},
+        {"id": "00000000-0000-0000-0000-0000000000a2", "text": "Beta body", "source": "Notes", "at": "2026-10-16T15:05:00Z"}
+      ],
+      "expected": "# Research\n\n## Alpha body\n\n_Safari · 2026-10-16 15:04 GMT_\n\nAlpha body\n\n## Beta body\n\n_Notes · 2026-10-16 15:05 GMT_\n\nBeta body\n"
+    },
+    {
+      "name": "handoff",
+      "title": "Clipboard MVP",
+      "template": "handoffTaskRecord",
+      "timeZoneOffsetSeconds": 0,
+      "clips": [
+        {"id": "00000000-0000-0000-0000-0000000000b1", "text": "Ship the panel", "source": "Notes", "at": "2026-10-16T15:04:00Z", "section": "outcome"},
+        {"id": "00000000-0000-0000-0000-0000000000b2", "text": "Spec section 5", "source": "Safari", "at": "2026-10-16T15:05:00Z", "section": "sources"}
+      ],
+      "expected": "# Clipboard MVP\n\n## Requester\n\n_None provided._\n\n## Desired outcome\n\n_Notes · 2026-10-16 15:04 GMT_\n\nShip the panel\n\n## Sources\n\n### Spec section 5\n\n_Safari · 2026-10-16 15:05 GMT_\n\nSpec section 5\n\n## Acceptance criteria\n\n_None provided._\n\n## Boundaries\n\n_None provided._\n\n## Blocker rule\n\n_None provided._\n\n## Receipts\n\n_None provided._\n"
+    },
+    {
+      "name": "sensitive-omitted",
+      "title": "Mixed",
+      "template": "plainBundle",
+      "timeZoneOffsetSeconds": 0,
+      "clips": [
+        {"id": "00000000-0000-0000-0000-0000000000c1", "text": "AKIAIOSFODNN7EXAMPLE", "source": "Terminal", "at": "2026-10-16T15:04:00Z"},
+        {"id": "00000000-0000-0000-0000-0000000000c2", "text": "public note", "source": "Notes", "at": "2026-10-16T15:05:00Z"}
+      ],
+      "expected": "# Mixed\n\n## •••••••• (awsAccessKey)\n\n_Terminal · 2026-10-16 15:04 GMT_\n\n[sensitive clip omitted]\n\n## public note\n\n_Notes · 2026-10-16 15:05 GMT_\n\npublic note\n",
+      "absent": ["AKIAIOSFODNN7EXAMPLE"]
+    }
+  ],
+  "templateTitles": {"plainBundle": "Plain bundle", "handoffTaskRecord": "Handoff / Task Record"},
+  "nudge": [
+    {"name": "zero", "pastes": 0, "firstLaunchAt": "2026-01-01T00:00:00Z", "now": "2026-01-01T00:00:00Z", "dismissedForever": false, "eligible": false},
+    {"name": "ninety-nine", "pastes": 99, "firstLaunchAt": "2026-01-01T00:00:00Z", "now": "2026-01-01T00:00:00Z", "dismissedForever": false, "eligible": false},
+    {"name": "almost-fourteen-days", "pastes": 0, "firstLaunchAt": "2026-01-01T00:00:00Z", "now": "2026-01-14T23:59:59Z", "dismissedForever": false, "eligible": false},
+    {"name": "pastes-win", "pastes": 100, "firstLaunchAt": "2026-01-01T00:00:00Z", "now": "2026-01-01T00:00:00Z", "dismissedForever": false, "eligible": true},
+    {"name": "pastes-without-launch", "pastes": 100, "now": "2026-01-01T00:00:00Z", "dismissedForever": false, "eligible": true},
+    {"name": "fourteen-days", "pastes": 0, "firstLaunchAt": "2026-01-01T00:00:00Z", "now": "2026-01-15T00:00:00Z", "dismissedForever": false, "eligible": true},
+    {"name": "later", "pastes": 3, "firstLaunchAt": "2026-01-01T00:00:00Z", "now": "2026-01-21T00:00:00Z", "dismissedForever": false, "eligible": true},
+    {"name": "dismissed-pastes", "pastes": 500, "firstLaunchAt": "2026-01-01T00:00:00Z", "now": "2026-02-10T00:00:00Z", "dismissedForever": true, "eligible": false},
+    {"name": "no-clock", "pastes": 0, "now": "2026-01-31T00:00:00Z", "dismissedForever": false, "eligible": false}
+  ],
+  "hotkeys": [
+    {"name": "default", "keyCode": 49, "carbonModifiers": 4608, "reasons": []},
+    {"name": "spotlight", "keyCode": 49, "carbonModifiers": 256, "reasons": ["Spotlight"]},
+    {"name": "input-source", "keyCode": 49, "carbonModifiers": 4096, "reasons": ["Select the previous input source"]},
+    {"name": "paste-style", "keyCode": 9, "carbonModifiers": 768, "reasons": ["Paste and Match Style in many apps"]},
+    {"name": "modifier-order", "keyCode": 49, "carbonModifiers": 4608, "reasons": []},
+    {"name": "bare", "keyCode": 49, "carbonModifiers": 0, "reasons": ["A global hotkey needs at least one modifier so it does not swallow normal typing."]}
+  ],
+  "ai": [
+    {"name": "default", "enabled": false, "provider": "off", "endpoint": "", "sensitive": false, "mayContact": false, "denied": "AI is off. Network actions stay disabled until you turn AI on in Settings."},
+    {"name": "sensitive", "enabled": true, "provider": "ollama", "endpoint": "http://127.0.0.1:11434", "sensitive": true, "mayContact": true, "denied": "Sensitive clips are never sent to an AI provider."},
+    {"name": "blank-endpoint", "enabled": true, "provider": "ollama", "endpoint": "   ", "sensitive": false, "mayContact": false, "denied": "AI is enabled but no endpoint is set, so nothing is sent."},
+    {"name": "allowed", "enabled": true, "provider": "openAICompatible", "endpoint": "http://127.0.0.1:11434", "sensitive": false, "mayContact": true, "allowedEndpoint": "http://127.0.0.1:11434"}
+  ],
+  "hash": [
+    {"name": "empty", "bytes": "", "hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+    {"name": "abc", "text": "abc", "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"},
+    {"name": "clip-hello", "clipText": "hello", "hex": "1bec6ebade142b8ea787b2744bbb12d1915e0d0d5e8e31f7f5452911840de3a9"},
+    {"name": "clip-url", "clipText": "https://example.com/docs", "hex": "21833b39fcacdbcd6068e6f394e7afb621e5df4564a2ad3d9b4adc8d0601f9a6"}
+  ],
+  "history": [
+    {"name": "pins-first", "search": "", "expect": ["beta", "alpha"], "clips": [
+      {"text": "alpha", "pinned": false, "updatedAt": "2026-10-16T15:00:00Z"},
+      {"text": "beta", "pinned": true, "updatedAt": "2026-10-16T14:00:00Z"}
+    ]},
+    {"name": "search-case", "search": "ALPHA", "expect": ["alpha"], "clips": [
+      {"text": "alpha", "pinned": false, "updatedAt": "2026-10-16T15:00:00Z"},
+      {"text": "beta", "pinned": false, "updatedAt": "2026-10-16T14:00:00Z"}
+    ]},
+    {"name": "search-fold", "search": "cafe", "expect": ["café menu"], "clips": [
+      {"text": "café menu", "pinned": false, "updatedAt": "2026-10-16T15:00:00Z"}
+    ]},
+    {"name": "kind", "search": "", "kind": "url", "expect": ["https://example.com"], "clips": [
+      {"text": "https://example.com", "pinned": false, "updatedAt": "2026-10-16T15:00:00Z"},
+      {"text": "hello", "pinned": false, "updatedAt": "2026-10-16T14:00:00Z"}
+    ]},
+    {"name": "secret-hidden-from-search", "search": "AKIA", "expect": [], "clips": [
+      {"text": "AKIAIOSFODNN7EXAMPLE", "pinned": false, "updatedAt": "2026-10-16T15:00:00Z"}
+    ]},
+    {"name": "secret-finds-label", "search": "sensitive", "expect": ["AKIAIOSFODNN7EXAMPLE"], "clips": [
+      {"text": "AKIAIOSFODNN7EXAMPLE", "pinned": false, "updatedAt": "2026-10-16T15:00:00Z"}
+    ]}
+  ],
+  "retention": [
+    {"name": "count-keeps-pins", "countLimit": 1, "dayLimit": 30, "now": "2026-10-16T18:00:00Z", "expect": ["a", "c"], "clips": [
+      {"text": "a", "pinned": true, "updatedAt": "2026-10-01T00:00:00Z"},
+      {"text": "b", "pinned": false, "updatedAt": "2026-10-16T12:00:00Z"},
+      {"text": "c", "pinned": false, "updatedAt": "2026-10-16T17:00:00Z"}
+    ]},
+    {"name": "age-keeps-pins", "countLimit": 50, "dayLimit": 1, "now": "2026-10-16T18:00:00Z", "expect": ["old-pin", "fresh"], "clips": [
+      {"text": "old-pin", "pinned": true, "updatedAt": "2026-10-01T00:00:00Z"},
+      {"text": "stale", "pinned": false, "updatedAt": "2026-10-14T00:00:00Z"},
+      {"text": "fresh", "pinned": false, "updatedAt": "2026-10-16T12:00:00Z"}
+    ]},
+    {"name": "expired-secret-even-if-pinned", "countLimit": 50, "dayLimit": 30, "now": "2026-10-16T15:06:00Z", "expect": ["safe"], "clips": [
+      {"text": "secret", "pinned": true, "updatedAt": "2026-10-16T15:04:00Z", "expiresAt": "2026-10-16T15:06:00Z"},
+      {"text": "safe", "pinned": false, "updatedAt": "2026-10-16T15:05:00Z"}
+    ]}
+  ],
+  "store": [
+    {"name": "concealed", "steps": [
+      {"op": "ingest", "now": "2026-10-16T15:04:00Z", "plainText": "secret", "pasteboardTypes": ["org.nspasteboard.ConcealedType"], "kind": "rejected", "reason": "concealed"},
+      {"op": "count", "now": "2026-10-16T15:04:00Z", "expect": 0}
+    ]},
+    {"name": "denied-name", "steps": [
+      {"op": "ingest", "now": "2026-10-16T15:04:00Z", "plainText": "hunter2", "sourceAppName": "1Password 8", "kind": "rejected", "reason": "deniedApp"}
+    ]},
+    {"name": "store-and-refresh", "steps": [
+      {"op": "ingest", "now": "2026-10-16T15:04:00Z", "plainText": "https://example.com/docs", "kind": "stored", "primary": "url"},
+      {"op": "ingest", "now": "2026-10-16T16:00:00Z", "plainText": "https://example.com/docs", "sourceAppName": "Firefox", "kind": "refreshed", "primary": "url", "sourceAppName": "Firefox"},
+      {"op": "count", "now": "2026-10-16T16:00:00Z", "expect": 1}
+    ]},
+    {"name": "blank", "steps": [
+      {"op": "ingest", "now": "2026-10-16T15:04:00Z", "plainText": "   \n", "kind": "ignoredEmpty"},
+      {"op": "count", "now": "2026-10-16T15:04:00Z", "expect": 0}
+    ]},
+    {"name": "secret-expires", "steps": [
+      {"op": "ingest", "now": "2026-10-16T15:04:00Z", "plainText": "AKIAIOSFODNN7EXAMPLE", "kind": "stored", "primary": "sensitive", "sensitive": true},
+      {"op": "count", "now": "2026-10-16T15:05:59Z", "expect": 1},
+      {"op": "count", "now": "2026-10-16T15:06:00Z", "expect": 0}
+    ]},
+    {"name": "pin-survives-count", "retentionCount": 1, "steps": [
+      {"op": "ingest", "now": "2026-10-16T12:00:00Z", "plainText": "a", "kind": "stored"},
+      {"op": "pin", "plainText": "a", "pinned": true, "now": "2026-10-16T12:01:00Z"},
+      {"op": "ingest", "now": "2026-10-16T13:00:00Z", "plainText": "b", "kind": "stored"},
+      {"op": "ingest", "now": "2026-10-16T14:00:00Z", "plainText": "c", "kind": "stored"},
+      {"op": "order", "now": "2026-10-16T14:00:00Z", "plainTexts": ["a", "c"]}
+    ]},
+    {"name": "legacy-settings", "steps": [
+      {"op": "saveDefaultSettings"},
+      {"op": "stripSettings", "keys": ["successfulPasteCount", "firstLaunchAt", "coffeeNudgeDismissedForever"]},
+      {"op": "expectSettings", "successfulPasteCount": 0, "coffeeNudgeDismissedForever": false, "retentionCount": 500, "hotkeyDisplay": "⌃⇧Space", "firstLaunchAt": null}
+    ]},
+    {"name": "seed-snippet", "steps": [
+      {"op": "seed", "now": "2026-10-16T15:04:00Z"},
+      {"op": "snippetTitles", "titles": ["Task handoff"]},
+      {"op": "seed", "now": "2026-10-16T16:00:00Z"},
+      {"op": "snippetTitles", "titles": ["Task handoff"]}
+    ]}
+  ]
+}

@@ -7,3 +7,8 @@ DerivedData/
 xcuserdata/
 *.xcodeproj/project.xcworkspace/xcuserdata/
 *.xcodeproj/xcuserdata/
+cross-platform/node_modules/
+cross-platform/dist/
+cross-platform/core/target/
+cross-platform/src-tauri/target/
+cross-platform/src-tauri/gen/

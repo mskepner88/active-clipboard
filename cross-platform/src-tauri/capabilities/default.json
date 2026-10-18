@@ -1,0 +1,31 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Active Clipboard panel. No remote URLs and no extra plugin permissions.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-set-focus",
+    "core:window:allow-unminimize",
+    "core:event:allow-listen",
+    "allow-snapshot",
+    "allow-paste-clip",
+    "allow-pin-clip",
+    "allow-delete-clip",
+    "allow-promote-clip",
+    "allow-save-snippet",
+    "allow-delete-snippet",
+    "allow-paste-snippet",
+    "allow-preview-pack",
+    "allow-save-pack",
+    "allow-delete-pack",
+    "allow-paste-pack",
+    "allow-update-settings",
+    "allow-set-hotkey",
+    "allow-dismiss-nudge",
+    "allow-open-coffee",
+    "allow-open-also"
+  ]
+}

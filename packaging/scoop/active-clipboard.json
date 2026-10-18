@@ -1,0 +1,16 @@
+{
+  "version": "0.1.0",
+  "description": "Clipboard history, snippets, and context packs. Free, from Skeptacular Apps. Template: replace the hash before publishing.",
+  "homepage": "https://github.com/mskepner88/active-clipboard",
+  "license": "MIT",
+  "notes": "The NSIS installer is unsigned. TODO: Authenticode-sign it before publishing this manifest to a Scoop bucket.",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/mskepner88/active-clipboard/releases/download/v0.1.0/Active%20Clipboard_0.1.0_x64-setup.exe",
+      "hash": "REPLACE_WITH_THE_INSTALLER_SHA256"
+    }
+  },
+  "installer": {
+    "args": ["/S"]
+  }
+}

@@ -1,0 +1,9 @@
+# Template for the winget-pkgs repository. Not published yet.
+# Replace PackageVersion, InstallerUrl, and InstallerSha256 from the GitHub Release
+# before opening a winget manifest PR. The installer is unsigned.
+# TODO: Authenticode-sign the NSIS installer before treating this as a stable winget package.
+PackageIdentifier: SkeptacularApps.ActiveClipboard
+PackageVersion: 0.1.0
+DefaultLocale: en-US
+ManifestType: version
+ManifestVersion: 1.6.0

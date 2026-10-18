@@ -2,9 +2,25 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%245-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/skeptacularapps)
 
-A native macOS menu bar clipboard manager from **Skeptacular Apps**. It keeps history, classifies what you copy, offers deterministic paste transforms, stores a prompt/snippet library as Markdown, and assembles context packs you can paste into another tool.
+A clipboard manager from **Skeptacular Apps**. It keeps history, classifies what you copy, offers deterministic paste transforms, stores a prompt/snippet library as Markdown, and assembles context packs you can paste into another tool.
 
-The product spec is [SPEC.md](SPEC.md). AI features are opt-in and off by default. The app does not include a network client. Buy Me a Coffee and the other Skeptacular Apps link open in your default browser.
+On macOS it is a native menu bar app. On Linux and Windows it is a tray app in [`cross-platform/`](cross-platform/). Both sides run the same JSON fixtures in [`fixtures/contract.json`](fixtures/contract.json), so classification, secret masking, transforms, snippets, packs, and the coffee nudge stay in lockstep. The macOS UI stays Swift. SwiftUI and AppKit are not a tray stack on Linux or Windows, and the GTK/WinUI Swift bindings are not a maintainable one. The companion is Tauri 2: a Rust port of the portable core, plus a small panel, with the system tray on X11, Wayland (StatusNotifier), and Windows.
+
+The product spec is [SPEC.md](SPEC.md). AI features are opt-in and off by default. The app does not include a network client. Buy Me a Coffee and the other Skeptacular Apps link open in your default browser. That browser open is the only outbound action.
+
+## Where it runs
+
+| | macOS 14+ | Windows 10/11 | Linux X11 | Linux Wayland |
+| --- | --- | --- | --- | --- |
+| History, snippets, packs, transforms | Yes | Yes | Yes | Yes |
+| Secret masking and app denylist | Yes, plus concealed pasteboard types | Heuristics and denylist only | Heuristics and denylist only | Heuristics and denylist only |
+| Global hotkey | Yes | Yes, unless Windows already owns the chord | Yes, through X11 | Unreliable. Use the tray icon |
+| Paste-back | ⌘V when Accessibility is granted | Ctrl+V | Ctrl+V through X11 | Copies only. You press Ctrl+V |
+| Clipboard watch | Text, images, files, URLs | Text and images. Files only as paths or `file://` URIs | Same as Windows, over X11 | Often only while this app is focused, unless the compositor offers wlr-data-control |
+| Coffee item, one-time nudge, Token Usage Monitor link | Yes | Yes | Yes | Yes |
+| HTML rich text from the OS clipboard | Yes | No. A plain-text transform still strips tags if the text itself contains them | No | No |
+
+Storage stays on the machine: `~/Library/Application Support/ActiveClipboard/` on macOS, `%APPDATA%\ActiveClipboard` on Windows, and `~/.local/share/ActiveClipboard` on Linux. A `settings.json` written by the Mac app can be copied across; the hotkey is stored as Carbon key codes.
 
 ## Why Active Clipboard
 
@@ -39,6 +55,37 @@ brew install --cask active-clipboard
 ```
 
 Until that tap exists, install from GitHub Releases.
+
+### Linux
+
+A release tag builds an unsigned `.deb` and an AppImage. See [docs/RELEASING.md](docs/RELEASING.md).
+
+Debian or Ubuntu, from the downloaded package:
+
+```
+sudo apt install ./active-clipboard.deb
+```
+
+AppImage:
+
+```
+chmod +x "Active Clipboard.AppImage"
+./"Active Clipboard.AppImage"
+```
+
+If the AppImage fails to mount, run it with `APPIMAGE_EXTRACT_AND_RUN=1`. On Wayland, open the panel from the tray icon. A global hotkey there is not something an ordinary app can rely on.
+
+### Windows
+
+A release tag builds an unsigned NSIS installer (`.exe`). Download it from the workflow artifacts, or from the GitHub Release when the macOS signing secrets are set.
+
+In PowerShell, from the folder that contains the installer:
+
+```
+Start-Process -FilePath ".\Active Clipboard_0.1.0_x64-setup.exe"
+```
+
+The filename includes the version and a space. Windows SmartScreen will warn because the installer is not Authenticode-signed. Templates for a future winget manifest and a Scoop bucket live in [`packaging/winget/`](packaging/winget/) and [`packaging/scoop/active-clipboard.json`](packaging/scoop/active-clipboard.json). The checksum in both is the placeholder `REPLACE_WITH_THE_INSTALLER_SHA256`.
 
 ## What it does
 
@@ -79,6 +126,33 @@ open dist/ActiveClipboard.app
 ```
 
 You can also open `Package.swift` in Xcode. The package declares a macOS 14 minimum. On macOS the products are the `ActiveClipboardCore` library and the `ActiveClipboard` executable. On Linux the executable target is omitted because it imports AppKit.
+
+### Linux and Windows companion
+
+Requires Rust 1.85 or newer and Node 22. On Debian or Ubuntu, install WebKitGTK and the tray library first:
+
+```
+sudo apt-get update
+sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf libxdo-dev
+```
+
+Then, from `cross-platform`:
+
+```
+npm install
+npm test
+npx tauri build --bundles deb
+```
+
+On Windows, from `cross-platform` in PowerShell:
+
+```
+npm install
+npm test
+npx tauri build --bundles nsis
+```
+
+`npm test` runs the Rust core against `fixtures/contract.json`. The Swift package runs the same file. A debug session is `npx tauri dev` in that directory.
 
 ## Permissions
 
@@ -150,9 +224,9 @@ The first launch seeds one handoff snippet if the folder is empty. The folder is
 
 ## Verification
 
-`swift test` on Linux (Ubuntu 24.04, Swift 6.4.1) passed: 72 tests. That run compiled `ActiveClipboardCore`, including the coffee-nudge rules (paste count, the 14-day clock, and dismissed-forever) and loading older `settings.json` files that do not have those keys.
+`swift test` covers `ActiveClipboardCore`, including the coffee-nudge rules and older `settings.json` files that omit the nudge keys. `cargo test` in `cross-platform/core` runs the same `fixtures/contract.json` cases from Rust.
 
-The menu bar app target was not compiled here. This environment is Linux, so AppKit, SwiftUI, the hotkey, and `scripts/build-app.sh` were not exercised. That script exits with a message on non-Mac hosts. A version tag runs it on the macOS release workflow.
+The macOS menu bar target is not compiled on Linux. AppKit, SwiftUI, the Carbon hotkey, and `scripts/build-app.sh` run on the macOS CI job. On Ubuntu 24.04 the tray shell links, and both `Active Clipboard_0.1.0_amd64.deb` and the matching AppImage were produced. That build did not launch the window on a real X11, Wayland, or Windows desktop, so the Wayland clipboard and hotkey limits in the table above are from the platform APIs rather than a live compositor run. The NSIS installer is built on the Windows CI job.
 
 ## Known limitations
 
@@ -161,5 +235,9 @@ The menu bar app target was not compiled here. This environment is Linux, so App
 - Restoring the previous clipboard waits about 0.45 seconds after ⌘V. A slow target app can read the restored contents instead of the clip. Turn the setting off if that happens.
 - Hotkey conflicts are a short built-in list (Spotlight, Character Viewer, input source, Paste and Match Style), not a live scan of every app shortcut.
 - Image paste writes a PNG. Proprietary pasteboard types are not round-tripped except during clipboard restore, which puts back the types we were able to read as data.
+- On Linux and Windows there is no macOS concealed-pasteboard flag. The denylist and the secret heuristics are the guards. A password manager that only marks the clipboard as concealed, without a denylisted name, can be stored.
+- Wayland does not give this app a reliable global hotkey, and many compositors hide the clipboard until the app is focused.
+- Foreground-app detection uses Win32 on Windows and `xdotool` on X11 (optional). On Wayland the source is usually unknown.
+- The companion's hotkey label uses Ctrl/Alt/Shift/Super. The saved key codes stay in the Mac schema.
 - No drag-and-drop shelf, image OCR, or iCloud/git sync.
 - AI cleanup, summarize, and compress are not implemented. The settings exist so the switch stays off and a future client has a place to read an endpoint without putting a key in `settings.json`.
