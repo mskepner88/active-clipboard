@@ -10,33 +10,116 @@ struct ActiveClipboardMain: App {
         MenuBarExtra("Active Clipboard", systemImage: "doc.on.clipboard") {
             MenuContent(model: appDelegate.model)
         }
-        .menuBarExtraStyle(.menu)
+        .menuBarExtraStyle(.window)
     }
 }
 
 struct MenuContent: View {
     @ObservedObject var model: AppModel
+    @State private var menuWindow: NSWindow?
 
     var body: some View {
-        Button("Open Active Clipboard (\(model.settings.hotkey.display))") {
-            model.showPanel()
-        }
-        Divider()
-        if model.clips.isEmpty {
-            Text("Clipboard history is empty")
-        } else {
-            ForEach(Array(model.clips.prefix(8))) { clip in
-                Button(clip.menuTitle) {
-                    model.paste(clip, transform: nil)
+        VStack(alignment: .leading, spacing: 2) {
+            menuButton("Open Active Clipboard (\(model.settings.hotkey.display))") {
+                model.showPanel()
+            }
+            Divider().padding(.vertical, 4)
+            if model.clips.isEmpty {
+                Text("Clipboard history is empty")
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(Array(model.clips.prefix(8))) { clip in
+                            recentClipButton(clip)
+                        }
+                    }
                 }
+                .frame(maxHeight: 520)
+            }
+            Divider().padding(.vertical, 4)
+            menuButton("Settings…") {
+                model.showSettings()
+            }
+            menuButton("Quit Active Clipboard") {
+                NSApp.terminate(nil)
             }
         }
-        Divider()
-        Button("Settings…") {
-            model.showSettings()
+        .padding(8)
+        .frame(width: 360)
+        .background(MenuWindowFinder { menuWindow = $0 })
+    }
+
+    private func recentClipButton(_ clip: Clip) -> some View {
+        Button {
+            closeMenu()
+            model.paste(clip, transform: nil)
+        } label: {
+            HStack(alignment: .center, spacing: 10) {
+                if let thumbnail = model.thumbnail(for: clip, fitting: NSSize(width: 200, height: 112)) {
+                    Image(nsImage: thumbnail)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 168, height: 96)
+                        .background(Color.black.opacity(0.12))
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.primary.opacity(0.15)))
+                }
+                Text(clip.menuTitle)
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
         }
-        Button("Quit Active Clipboard") {
-            NSApp.terminate(nil)
+        .buttonStyle(MenuRowButtonStyle())
+    }
+
+    private func menuButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button {
+            closeMenu()
+            action()
+        } label: {
+            Text(title)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(MenuRowButtonStyle())
+    }
+
+    private func closeMenu() {
+        menuWindow?.orderOut(nil)
+    }
+}
+
+private struct MenuRowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(configuration.isPressed ? Color.accentColor.opacity(0.45) : Color.clear)
+            )
+    }
+}
+
+private struct MenuWindowFinder: NSViewRepresentable {
+    var onWindow: (NSWindow) -> Void
+
+    func makeNSView(context: Context) -> NSView {
+        NSView(frame: .zero)
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        DispatchQueue.main.async {
+            if let window = nsView.window {
+                onWindow(window)
+            }
         }
     }
 }

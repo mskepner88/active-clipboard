@@ -95,7 +95,7 @@ struct PanelView: View {
                             ClipRow(
                                 clip: clip,
                                 selected: clip.id == model.selectedClipID,
-                                thumbnail: thumbnail(for: clip)
+                                thumbnail: model.thumbnail(for: clip, fitting: NSSize(width: 240, height: 160))
                             )
                             .contentShape(Rectangle())
                             .onTapGesture {
@@ -342,13 +342,6 @@ struct PanelView: View {
         }
         .buttonStyle(.plain)
     }
-
-    private func thumbnail(for clip: Clip) -> NSImage? {
-        guard let path = clip.imageRelativePath, let data = model.store.loadImage(relativePath: path) else {
-            return nil
-        }
-        return NSImage(data: data)
-    }
 }
 
 struct ClipRow: View {
@@ -407,8 +400,10 @@ struct ClipRow: View {
             Image(nsImage: thumbnail)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 44, height: 32)
-                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .frame(width: 120, height: 80)
+                .background(Color.black.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.primary.opacity(0.12)))
         }
     }
 

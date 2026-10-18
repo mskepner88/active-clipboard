@@ -78,7 +78,7 @@ private func carbonHotkeyCallback(
 
 // MARK: - Pasteboard
 
-final class PasteboardWatcher {
+final class PasteboardWatcher: @unchecked Sendable {
     var onChange: ((ClipDraft) -> Void)?
     private var timer: Timer?
     private var lastChangeCount: Int = -1
@@ -255,7 +255,7 @@ final class PasteBackController {
                     hud("Copied — press ⌘V")
                     return
                 }
-                previous.activate(options: [.activateIgnoringOtherApps])
+                previous.activate()
                 guard trusted else {
                     hud("Copied — press ⌘V")
                     return
@@ -388,13 +388,20 @@ final class SettingsWindowController {
     init(model: AppModel) {
         self.model = model
         window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 560, height: 640),
-            styleMask: [.titled, .closable, .resizable],
+            contentRect: NSRect(x: 0, y: 0, width: 580, height: 720),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )
         window.title = "Active Clipboard Settings"
-        window.contentViewController = NSHostingController(rootView: SettingsView(model: model))
+        let hosting = NSHostingController(rootView: SettingsView(model: model))
+        // SwiftUI's grouped form reports a tiny ideal size. If the hosting
+        // controller is allowed to resize the window to that, Settings opens
+        // as a title-bar sliver.
+        hosting.sizingOptions = []
+        window.contentViewController = hosting
+        window.setContentSize(NSSize(width: 580, height: 720))
+        window.minSize = NSSize(width: 480, height: 560)
         window.isReleasedWhenClosed = false
         window.center()
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
@@ -405,6 +412,10 @@ final class SettingsWindowController {
     }
 
     func show() {
+        if window.frame.height < 500 || window.frame.width < 420 {
+            window.setContentSize(NSSize(width: 580, height: 720))
+            window.center()
+        }
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }

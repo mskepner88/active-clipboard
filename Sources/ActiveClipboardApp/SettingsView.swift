@@ -5,7 +5,8 @@ struct SettingsView: View {
     @ObservedObject var model: AppModel
 
     var body: some View {
-        Form {
+        ScrollView {
+            Form {
             Section("Hotkey") {
                 LabeledContent("Current") {
                     Text(model.settings.hotkey.display)
@@ -47,6 +48,7 @@ struct SettingsView: View {
                 TextEditor(text: $model.denylistText)
                     .font(.system(.body, design: .monospaced))
                     .frame(minHeight: 140)
+                    .withoutWritingTools()
                 Button("Save denylist") {
                     model.applyDenylistText()
                 }
@@ -72,8 +74,10 @@ struct SettingsView: View {
                 }
                 TextField("Endpoint", text: endpoint)
                     .textFieldStyle(.roundedBorder)
+                    .withoutWritingTools()
                 TextField("Model", text: modelName)
                     .textFieldStyle(.roundedBorder)
+                    .withoutWritingTools()
                 Text(model.aiStatus(for: model.selectedClip))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -82,8 +86,10 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
-        .padding(8)
+            .formStyle(.grouped)
+            .padding(8)
+        }
+        .frame(minWidth: 520, minHeight: 640)
     }
 
     private var retentionCount: Binding<Int> {
@@ -157,5 +163,16 @@ struct SettingsView: View {
             get: { model.settings.ai.model },
             set: { value in model.updateSettings { $0.ai.model = value } }
         )
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func withoutWritingTools() -> some View {
+        if #available(macOS 15.2, *) {
+            self.writingToolsBehavior(.disabled)
+        } else {
+            self
+        }
     }
 }

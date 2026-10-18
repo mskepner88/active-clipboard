@@ -45,11 +45,13 @@ final class AppModel: ObservableObject {
     @Published var packSelection: Set<UUID> = []
     @Published var packSections: [UUID: HandoffSection] = [:]
     @Published var showVariableSheet = false
-    @Published var variableDraft: [String: String] = []
+    @Published var variableDraft: [String: String] = [:]
     @Published var pendingSnippet: Snippet?
     @Published var editor: Snippet?
     @Published var panelGeneration = 0
     @Published var denylistText = ""
+
+    private var thumbnailCache: [String: NSImage] = [:]
 
     var previousApp: NSRunningApplication?
     var onShowPanel: (() -> Void)?
@@ -75,7 +77,22 @@ final class AppModel: ObservableObject {
         clips.first { $0.id == selectedClipID }
     }
 
+    func thumbnail(for clip: Clip, fitting maxSize: NSSize) -> NSImage? {
+        guard let path = clip.imageRelativePath else { return nil }
+        let key = "\(clip.id.uuidString)-\(Int(maxSize.width))x\(Int(maxSize.height))"
+        if let cached = thumbnailCache[key] {
+            return cached
+        }
+        guard let data = store.loadImage(relativePath: path), let image = NSImage(data: data) else {
+            return nil
+        }
+        let fitted = image.fittedThumbnail(maxSize: maxSize)
+        thumbnailCache[key] = fitted
+        return fitted
+    }
+
     func reload() {
+        thumbnailCache.removeAll()
         clips = store.loadClips()
         let loaded = store.loadSnippets()
         snippets = loaded.snippets
@@ -382,7 +399,7 @@ final class AppModel: ObservableObject {
 
     func refreshHotkeyWarning() {
         let conflicts = HotkeyConflictChecker.conflicts(for: settings.hotkey)
-        hotkeyWarning = conflicts.isEmpty ? nil : conflicts.map { "\($0.display): \($0.reason)." }.joined(separator: " ")
+        hotkeyWarning = conflicts.isEmpty ? nil : conflicts.map { "\($0.systemShortcut): \($0.reason)." }.joined(separator: " ")
     }
 
     func captureHotkey(_ event: NSEvent) {
@@ -455,6 +472,28 @@ final class AppModel: ObservableObject {
 
     private static func denylistString(_ policy: PrivacyPolicy) -> String {
         (policy.deniedBundleIDs + policy.deniedAppNames).joined(separator: "\n")
+    }
+}
+
+extension NSImage {
+    func fittedThumbnail(maxSize: NSSize) -> NSImage {
+        let source = size
+        guard source.width > 0, source.height > 0 else { return self }
+        let scale = min(maxSize.width / source.width, maxSize.height / source.height, 1)
+        let target = NSSize(
+            width: max(1, floor(source.width * scale)),
+            height: max(1, floor(source.height * scale))
+        )
+        let sourceImage = self
+        return NSImage(size: target, flipped: false) { rect in
+            sourceImage.draw(
+                in: rect,
+                from: NSRect(origin: .zero, size: source),
+                operation: .sourceOver,
+                fraction: 1
+            )
+            return true
+        }
     }
 }
 
