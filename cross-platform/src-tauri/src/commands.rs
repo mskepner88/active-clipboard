@@ -88,7 +88,7 @@ pub struct Snapshot {
     nudge_message: String,
     nudge_buy: String,
     nudge_dismiss: String,
-    coffee_title: String,
+    tip_title: String,
     also_title: String,
     platform: PlatformInfo,
     status: String,
@@ -207,7 +207,7 @@ pub fn snapshot(state: &AppState, query: Option<SnapshotQuery>) -> Snapshot {
         settings.successful_paste_count,
         settings.first_launch_at,
         now,
-        settings.coffee_nudge_dismissed_forever,
+        settings.tip_nudge_dismissed_forever,
     );
     let status = state.status.lock().expect("status").clone();
     Snapshot {
@@ -219,7 +219,7 @@ pub fn snapshot(state: &AppState, query: Option<SnapshotQuery>) -> Snapshot {
         nudge_message: Brand::NUDGE_MESSAGE.into(),
         nudge_buy: Brand::NUDGE_BUY.into(),
         nudge_dismiss: Brand::NUDGE_DISMISS.into(),
-        coffee_title: Brand::BUY_ME_A_COFFEE_MENU_TITLE.into(),
+        tip_title: Brand::TIP_MENU_TITLE.into(),
         also_title: Brand::ALSO_FROM_MENU_TITLE.into(),
         platform: platform::info(),
         status,
@@ -697,14 +697,14 @@ pub fn set_hotkey(
 pub fn dismiss_nudge(state: &AppState) -> Result<(), String> {
     let store = state.store.lock().map_err(|error| error.to_string())?;
     let mut settings = store.load_settings();
-    settings.coffee_nudge_dismissed_forever = true;
+    settings.tip_nudge_dismissed_forever = true;
     store
         .save_settings(&settings)
         .map_err(|error| error.to_string())
 }
 
-pub fn open_coffee(state: &AppState) -> Result<(), String> {
-    platform::open_url(Brand::BUY_ME_A_COFFEE_URL)?;
+pub fn open_tip(state: &AppState) -> Result<(), String> {
+    platform::open_url(Brand::TIP_URL)?;
     dismiss_nudge(state)
 }
 
@@ -1011,8 +1011,8 @@ pub mod api {
     }
 
     #[tauri::command]
-    pub fn open_coffee(app: AppHandle, state: State<AppState>) -> Result<(), String> {
-        super::open_coffee(&state)?;
+    pub fn open_tip(app: AppHandle, state: State<AppState>) -> Result<(), String> {
+        super::open_tip(&state)?;
         changed(&app);
         Ok(())
     }

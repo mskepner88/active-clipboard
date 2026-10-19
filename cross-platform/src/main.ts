@@ -68,7 +68,7 @@ type Snapshot = {
   nudgeMessage: string;
   nudgeBuy: string;
   nudgeDismiss: string;
-  coffeeTitle: string;
+  tipTitle: string;
   alsoTitle: string;
   platform: PlatformInfo;
   status: string;
@@ -153,7 +153,7 @@ function render(): void {
   titles.append(el("h1", undefined, "Active Clipboard"));
   titles.append(el("p", undefined, "Free, from Skeptacular Apps"));
   const actions = el("div", "brand-actions");
-  actions.append(button(snapshot.coffeeTitle, "coffee", () => void run(() => invoke("open_coffee"))));
+  actions.append(button(snapshot.tipTitle, "tip", () => void run(() => invoke("open_tip"))));
   actions.append(button(snapshot.alsoTitle, "quiet", () => void run(() => invoke("open_also"))));
   header.append(titles, actions);
   app.append(header);
@@ -162,7 +162,7 @@ function render(): void {
     const nudge = el("section", "nudge");
     nudge.append(el("p", undefined, snapshot.nudgeMessage));
     const row = el("div", "row");
-    row.append(button(snapshot.nudgeBuy, "coffee", () => void run(() => invoke("open_coffee"))));
+    row.append(button(snapshot.nudgeBuy, "tip", () => void run(() => invoke("open_tip"))));
     row.append(button(snapshot.nudgeDismiss, "quiet", () => void run(() => invoke("dismiss_nudge"))));
     nudge.append(row);
     app.append(nudge);

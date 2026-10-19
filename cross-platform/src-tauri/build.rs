@@ -16,7 +16,7 @@ fn main() {
             "update_settings",
             "set_hotkey",
             "dismiss_nudge",
-            "open_coffee",
+            "open_tip",
             "open_also",
         ]),
     ))

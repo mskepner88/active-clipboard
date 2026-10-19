@@ -76,7 +76,7 @@ pub fn run() {
             commands::api::update_settings,
             commands::api::set_hotkey,
             commands::api::dismiss_nudge,
-            commands::api::open_coffee,
+            commands::api::open_tip,
             commands::api::open_also,
         ])
         .build(tauri::generate_context!())
@@ -149,7 +149,7 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         settings.successful_paste_count,
         settings.first_launch_at,
         now,
-        settings.coffee_nudge_dismissed_forever,
+        settings.tip_nudge_dismissed_forever,
     );
     let chord = hotkeys::chord_label(&settings.hotkey);
     drop(settings);
@@ -209,8 +209,8 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     menu.append(&PredefinedMenuItem::separator(app)?)?;
     menu.append(&MenuItem::with_id(
         app,
-        "coffee",
-        Brand::BUY_ME_A_COFFEE_MENU_TITLE,
+        "tip",
+        Brand::TIP_MENU_TITLE,
         true,
         None::<&str>,
     )?)?;
@@ -249,8 +249,8 @@ fn handle_menu(app: &AppHandle, id: &str) {
     match id {
         "open" => show_main(app, None),
         "settings" => show_main(app, Some("settings")),
-        "coffee" | "nudge-buy" => {
-            let _ = commands::open_coffee(&state);
+        "tip" | "nudge-buy" => {
+            let _ = commands::open_tip(&state);
             rebuild_tray(app);
             let _ = app.emit("history-changed", ());
         }

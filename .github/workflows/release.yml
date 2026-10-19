@@ -172,4 +172,4 @@ jobs:
           done < <(find dist/packages -type f \( -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' -o -name '*.exe' -o -name '*.zip' \))
           gh release create "$GITHUB_REF_NAME" "${files[@]}" \
             --title "Active Clipboard ${version}" \
-            --notes "Active Clipboard ${version}, from Skeptacular Apps. The macOS DMG is signed, notarized, and stapled. The Linux packages and the Windows installer are unsigned. The app is free. The tip jar is https://buymeacoffee.com/skeptacularapps"
+            --notes "Active Clipboard ${version}, from Skeptacular Apps. The macOS DMG is signed, notarized, and stapled. The Linux packages and the Windows installer are unsigned. The app is free. Tips: https://skeptacularapps.com/tip"

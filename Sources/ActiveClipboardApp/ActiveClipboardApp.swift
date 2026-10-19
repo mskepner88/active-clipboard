@@ -40,21 +40,21 @@ struct MenuContent: View {
                 .frame(maxHeight: 520)
             }
             Divider().padding(.vertical, 4)
-            if model.showsCoffeeNudge {
-                CoffeeNudgeCard(
-                    onBuy: {
+            if model.showsTipNudge {
+                TipNudgeCard(
+                    onTip: {
                         closeMenu()
-                        model.openBuyMeACoffee()
+                        model.openTip()
                     },
                     onNotNow: {
                         closeMenu()
-                        model.dismissCoffeeNudge()
+                        model.dismissTipNudge()
                     }
                 )
                 .padding(.bottom, 4)
             }
-            menuButton(Brand.buyMeACoffeeMenuTitle) {
-                model.openBuyMeACoffee()
+            menuButton(Brand.tipMenuTitle) {
+                model.openTip()
             }
             menuButton(Brand.alsoFromMenuTitle) {
                 model.openAlsoFromSkeptacularApps()

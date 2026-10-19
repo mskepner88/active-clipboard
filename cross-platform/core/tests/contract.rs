@@ -99,14 +99,11 @@ fn shared_contract() {
 
 fn brand(value: &Value) {
     assert_eq!(Brand::DISPLAY_NAME, value["displayName"].as_str().unwrap());
-    assert_eq!(
-        Brand::BUY_ME_A_COFFEE_URL,
-        value["buyMeACoffeeURL"].as_str().unwrap()
-    );
+    assert_eq!(Brand::TIP_URL, value["tipURL"].as_str().unwrap());
     assert_eq!(Brand::ALSO_FROM_URL, value["alsoFromURL"].as_str().unwrap());
     assert_eq!(
-        Brand::BUY_ME_A_COFFEE_MENU_TITLE,
-        value["buyMeACoffeeMenuTitle"].as_str().unwrap()
+        Brand::TIP_MENU_TITLE,
+        value["tipMenuTitle"].as_str().unwrap()
     );
     assert_eq!(
         Brand::ALSO_FROM_MENU_TITLE,
@@ -810,6 +807,17 @@ fn run_step(store: &AppStore, settings: &mut AppSettings, step: &Value, name: &s
             }
             fs::write(path, serde_json::to_vec_pretty(&object).unwrap()).unwrap();
         }
+        "mergeSettings" => {
+            let path = store.root.join("settings.json");
+            let mut object: serde_json::Map<String, Value> =
+                serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+            for (key, value) in step.as_object().unwrap() {
+                if key != "op" {
+                    object.insert(key.clone(), value.clone());
+                }
+            }
+            fs::write(path, serde_json::to_vec_pretty(&object).unwrap()).unwrap();
+        }
         "expectSettings" => {
             let loaded = store.load_settings();
             assert_eq!(
@@ -818,8 +826,8 @@ fn run_step(store: &AppStore, settings: &mut AppSettings, step: &Value, name: &s
                 "{name}"
             );
             assert_eq!(
-                loaded.coffee_nudge_dismissed_forever,
-                step["coffeeNudgeDismissedForever"].as_bool().unwrap(),
+                loaded.tip_nudge_dismissed_forever,
+                step["tipNudgeDismissedForever"].as_bool().unwrap(),
                 "{name}"
             );
             assert_eq!(

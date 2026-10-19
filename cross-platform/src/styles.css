@@ -34,7 +34,7 @@ button {
 
 button:hover { border-color: #c9b89a; }
 button.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-button.coffee { background: var(--gold); color: var(--gold-ink); border-color: #a86b1c; font-weight: 650; }
+button.tip { background: var(--gold); color: var(--gold-ink); border-color: #a86b1c; font-weight: 650; }
 button.quiet { background: transparent; }
 
 #app { display: flex; flex-direction: column; min-height: 100vh; }

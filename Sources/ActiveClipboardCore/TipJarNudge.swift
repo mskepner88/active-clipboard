@@ -1,6 +1,6 @@
 import Foundation
 
-/// Local, one-time coffee nudge. No network. Eligibility is pure so tests can pin it.
+/// Local, one-time tip nudge. No network. Eligibility is pure so tests can pin it.
 public enum TipJarNudge {
     /// Show after this many user-confirmed pastes of a clip, snippet, or pack.
     public static let pasteThreshold = 100
@@ -8,8 +8,8 @@ public enum TipJarNudge {
     public static let dayThreshold = 14
     public static let dayLength: TimeInterval = 86_400
 
-    public static let message = "Active Clipboard is free. If it's saved you some time, a $5 coffee keeps it that way."
-    public static let buyButtonTitle = "Buy a coffee"
+    public static let message = "Active Clipboard is free. If it has saved you some time, a tip keeps it that way."
+    public static let buyButtonTitle = "Leave a tip"
     public static let dismissButtonTitle = "Not now"
 
     public static func isEligible(

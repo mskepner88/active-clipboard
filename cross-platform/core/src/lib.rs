@@ -3,7 +3,7 @@
 //! The Swift package under `Sources/ActiveClipboardCore` is the original
 //! implementation. This crate is the companion. Both run the JSON fixtures in
 //! `/fixtures` so classification, privacy, transforms, snippets, packs, and the
-//! coffee nudge stay the same.
+//! tip nudge stay the same.
 
 #![forbid(unsafe_code)]
 

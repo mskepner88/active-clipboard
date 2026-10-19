@@ -475,12 +475,12 @@ public struct AppSettings: Codable, Equatable, Hashable {
     public var launchAtLogin: Bool
     public var restoreClipboardAfterPaste: Bool
     public var ai: AISettings
-    /// Recorded the first time this build launches. The coffee nudge's 14-day clock starts here.
+    /// Recorded the first time this build launches. The tip nudge's 14-day clock starts here.
     public var firstLaunchAt: Date?
     /// User-confirmed pastes of a clip, snippet, or pack.
     public var successfulPasteCount: Int
-    /// Set when the coffee nudge is answered. It is never shown again.
-    public var coffeeNudgeDismissedForever: Bool
+    /// Set when the tip nudge is answered. It is never shown again.
+    public var tipNudgeDismissedForever: Bool
 
     public init(
         hotkey: HotkeyConfig = .ctrlShiftSpace,
@@ -492,7 +492,7 @@ public struct AppSettings: Codable, Equatable, Hashable {
         ai: AISettings = .off,
         firstLaunchAt: Date? = nil,
         successfulPasteCount: Int = 0,
-        coffeeNudgeDismissedForever: Bool = false
+        tipNudgeDismissedForever: Bool = false
     ) {
         self.hotkey = hotkey
         self.retentionCount = retentionCount
@@ -503,7 +503,7 @@ public struct AppSettings: Codable, Equatable, Hashable {
         self.ai = ai
         self.firstLaunchAt = firstLaunchAt
         self.successfulPasteCount = successfulPasteCount
-        self.coffeeNudgeDismissedForever = coffeeNudgeDismissedForever
+        self.tipNudgeDismissedForever = tipNudgeDismissedForever
     }
 
     public static let `default` = AppSettings()
@@ -518,10 +518,13 @@ public struct AppSettings: Codable, Equatable, Hashable {
         case ai
         case firstLaunchAt
         case successfulPasteCount
+        case tipNudgeDismissedForever
+        /// Previous name of `tipNudgeDismissedForever`. Read on decode only.
         case coffeeNudgeDismissedForever
     }
 
-    /// Missing tip-jar keys keep their defaults so settings written before this version still load.
+    /// Missing nudge keys keep their defaults so settings written before this version still load.
+    /// A file that only has `coffeeNudgeDismissedForever` is accepted; encode writes the new key.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         hotkey = try container.decode(HotkeyConfig.self, forKey: .hotkey)
@@ -533,7 +536,11 @@ public struct AppSettings: Codable, Equatable, Hashable {
         ai = try container.decode(AISettings.self, forKey: .ai)
         firstLaunchAt = try container.decodeIfPresent(Date.self, forKey: .firstLaunchAt)
         successfulPasteCount = try container.decodeIfPresent(Int.self, forKey: .successfulPasteCount) ?? 0
-        coffeeNudgeDismissedForever = try container.decodeIfPresent(Bool.self, forKey: .coffeeNudgeDismissedForever) ?? false
+        if let current = try container.decodeIfPresent(Bool.self, forKey: .tipNudgeDismissedForever) {
+            tipNudgeDismissedForever = current
+        } else {
+            tipNudgeDismissedForever = try container.decodeIfPresent(Bool.self, forKey: .coffeeNudgeDismissedForever) ?? false
+        }
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -547,7 +554,7 @@ public struct AppSettings: Codable, Equatable, Hashable {
         try container.encode(ai, forKey: .ai)
         try container.encodeIfPresent(firstLaunchAt, forKey: .firstLaunchAt)
         try container.encode(successfulPasteCount, forKey: .successfulPasteCount)
-        try container.encode(coffeeNudgeDismissedForever, forKey: .coffeeNudgeDismissedForever)
+        try container.encode(tipNudgeDismissedForever, forKey: .tipNudgeDismissedForever)
     }
 }
 

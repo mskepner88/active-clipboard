@@ -35,9 +35,9 @@ final class FixtureContractTests: XCTestCase {
     private func checkBrand() {
         let brand = object("brand")
         XCTAssertEqual(Brand.displayName, brand["displayName"] as? String)
-        XCTAssertEqual(Brand.buyMeACoffeeURL.absoluteString, brand["buyMeACoffeeURL"] as? String)
+        XCTAssertEqual(Brand.tipURL.absoluteString, brand["tipURL"] as? String)
         XCTAssertEqual(Brand.alsoFromURL.absoluteString, brand["alsoFromURL"] as? String)
-        XCTAssertEqual(Brand.buyMeACoffeeMenuTitle, brand["buyMeACoffeeMenuTitle"] as? String)
+        XCTAssertEqual(Brand.tipMenuTitle, brand["tipMenuTitle"] as? String)
         XCTAssertEqual(Brand.alsoFromMenuTitle, brand["alsoFromMenuTitle"] as? String)
         XCTAssertEqual(Brand.bundleIdentifier, brand["bundleIdentifier"] as? String)
         XCTAssertEqual(Brand.homebrewTap, brand["homebrewTap"] as? String)
@@ -383,10 +383,17 @@ final class FixtureContractTests: XCTestCase {
                 object.removeValue(forKey: key)
             }
             try JSONSerialization.data(withJSONObject: object).write(to: store.settingsURL, options: .atomic)
+        case "mergeSettings":
+            let data = try Data(contentsOf: store.settingsURL)
+            var object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            for (key, value) in step where key != "op" {
+                object[key] = value
+            }
+            try JSONSerialization.data(withJSONObject: object).write(to: store.settingsURL, options: .atomic)
         case "expectSettings":
             let loaded = store.loadSettings()
             XCTAssertEqual(loaded.successfulPasteCount, step["successfulPasteCount"] as? Int, name)
-            XCTAssertEqual(loaded.coffeeNudgeDismissedForever, step["coffeeNudgeDismissedForever"] as? Bool, name)
+            XCTAssertEqual(loaded.tipNudgeDismissedForever, step["tipNudgeDismissedForever"] as? Bool, name)
             XCTAssertEqual(loaded.retentionCount, step["retentionCount"] as? Int, name)
             XCTAssertEqual(loaded.hotkey.display, step["hotkeyDisplay"] as? String, name)
             XCTAssertNil(loaded.firstLaunchAt, name)

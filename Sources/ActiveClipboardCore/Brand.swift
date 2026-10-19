@@ -5,13 +5,13 @@ import Foundation
 public enum Brand {
     public static let displayName = "Skeptacular Apps"
 
-    /// The only payment method. Change this one value to retarget the tip jar.
-    public static let buyMeACoffeeURL = URL(string: "https://buymeacoffee.com/skeptacularapps")!
+    /// The only tip link. Change this one value to retarget it.
+    public static let tipURL = URL(string: "https://skeptacularapps.com/tip")!
 
     /// Cross-promo. Change this one value to point somewhere else.
     public static let alsoFromURL = URL(string: "https://github.com/mskepner88/token-usage-monitor")!
 
-    public static let buyMeACoffeeMenuTitle = "Buy me a coffee ($5)"
+    public static let tipMenuTitle = "Leave a tip"
     public static let alsoFromMenuTitle = "Also from Skeptacular Apps"
 
     /// Matches `CFBundleIdentifier` in AppBundle/Info.plist. Not yet shipped.

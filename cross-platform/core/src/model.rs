@@ -474,8 +474,9 @@ pub struct AppSettings {
     pub first_launch_at: Option<DateTime<Utc>>,
     #[serde(default)]
     pub successful_paste_count: i64,
-    #[serde(default)]
-    pub coffee_nudge_dismissed_forever: bool,
+    /// `coffeeNudgeDismissedForever` is the previous key. Serde reads it and writes the new name.
+    #[serde(default, alias = "coffeeNudgeDismissedForever")]
+    pub tip_nudge_dismissed_forever: bool,
 }
 
 impl Default for AppSettings {
@@ -490,7 +491,7 @@ impl Default for AppSettings {
             ai: AiSettings::default(),
             first_launch_at: None,
             successful_paste_count: 0,
-            coffee_nudge_dismissed_forever: false,
+            tip_nudge_dismissed_forever: false,
         }
     }
 }

@@ -1,14 +1,14 @@
 {
   "brand": {
     "displayName": "Skeptacular Apps",
-    "buyMeACoffeeURL": "https://buymeacoffee.com/skeptacularapps",
+    "tipURL": "https://skeptacularapps.com/tip",
     "alsoFromURL": "https://github.com/mskepner88/token-usage-monitor",
-    "buyMeACoffeeMenuTitle": "Buy me a coffee ($5)",
+    "tipMenuTitle": "Leave a tip",
     "alsoFromMenuTitle": "Also from Skeptacular Apps",
     "bundleIdentifier": "com.skeptacularapps.ActiveClipboard",
     "homebrewTap": "skeptacularapps/tap",
-    "nudgeMessage": "Active Clipboard is free. If it's saved you some time, a $5 coffee keeps it that way.",
-    "nudgeBuy": "Buy a coffee",
+    "nudgeMessage": "Active Clipboard is free. If it has saved you some time, a tip keeps it that way.",
+    "nudgeBuy": "Leave a tip",
     "nudgeDismiss": "Not now",
     "pasteThreshold": 100,
     "dayThreshold": 14
@@ -243,8 +243,14 @@
     ]},
     {"name": "legacy-settings", "steps": [
       {"op": "saveDefaultSettings"},
-      {"op": "stripSettings", "keys": ["successfulPasteCount", "firstLaunchAt", "coffeeNudgeDismissedForever"]},
-      {"op": "expectSettings", "successfulPasteCount": 0, "coffeeNudgeDismissedForever": false, "retentionCount": 500, "hotkeyDisplay": "⌃⇧Space", "firstLaunchAt": null}
+      {"op": "stripSettings", "keys": ["successfulPasteCount", "firstLaunchAt", "tipNudgeDismissedForever"]},
+      {"op": "expectSettings", "successfulPasteCount": 0, "tipNudgeDismissedForever": false, "retentionCount": 500, "hotkeyDisplay": "⌃⇧Space", "firstLaunchAt": null}
+    ]},
+    {"name": "legacy-nudge-key", "steps": [
+      {"op": "saveDefaultSettings"},
+      {"op": "stripSettings", "keys": ["tipNudgeDismissedForever"]},
+      {"op": "mergeSettings", "coffeeNudgeDismissedForever": true},
+      {"op": "expectSettings", "successfulPasteCount": 0, "tipNudgeDismissedForever": true, "retentionCount": 500, "hotkeyDisplay": "⌃⇧Space", "firstLaunchAt": null}
     ]},
     {"name": "seed-snippet", "steps": [
       {"op": "seed", "now": "2026-10-16T15:04:00Z"},
