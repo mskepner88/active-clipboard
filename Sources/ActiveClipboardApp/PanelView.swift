@@ -13,10 +13,10 @@ struct PanelView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            if model.showsCoffeeNudge {
-                CoffeeNudgeCard(
-                    onBuy: { model.openBuyMeACoffee() },
-                    onNotNow: { model.dismissCoffeeNudge() }
+            if model.showsTipNudge {
+                TipNudgeCard(
+                    onLeaveTip: { model.openTip() },
+                    onNotNow: { model.dismissTipNudge() }
                 )
                 .padding(.horizontal, 12)
                 .padding(.bottom, 8)

@@ -79,4 +79,4 @@ jobs:
           dmg="dist/ActiveClipboard-${version}.dmg"
           gh release create "$GITHUB_REF_NAME" "$dmg" \
             --title "Active Clipboard ${version}" \
-            --notes "Active Clipboard ${version}, from Skeptacular Apps. This DMG is signed with a Developer ID certificate, notarized, and stapled. The app is free. The tip jar is https://buymeacoffee.com/skeptacularapps"
+            --notes "Active Clipboard ${version}, from Skeptacular Apps. This DMG is signed with a Developer ID certificate, notarized, and stapled. The app is free. Leave a tip at https://skeptacularapps.com/tip"

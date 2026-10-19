@@ -1,20 +1,20 @@
 import ActiveClipboardCore
 import SwiftUI
 
-struct CoffeeNudgeCard: View {
-    var onBuy: () -> Void
+struct TipNudgeCard: View {
+    var onLeaveTip: () -> Void
     var onNotNow: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(TipJarNudge.message)
+            Text(TipNudge.message)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                Button(TipJarNudge.buyButtonTitle, action: onBuy)
+                Button(TipNudge.tipButtonTitle, action: onLeaveTip)
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
-                Button(TipJarNudge.dismissButtonTitle, action: onNotNow)
+                Button(TipNudge.dismissButtonTitle, action: onNotNow)
                     .controlSize(.small)
             }
         }

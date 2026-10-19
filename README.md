@@ -1,10 +1,10 @@
 # Active Clipboard
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%245-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/skeptacularapps)
+[Leave a tip](https://skeptacularapps.com/tip)
 
 A native macOS menu bar clipboard manager from **Skeptacular Apps**. It keeps history, classifies what you copy, offers deterministic paste transforms, stores a prompt/snippet library as Markdown, and assembles context packs you can paste into another tool.
 
-The product spec is [SPEC.md](SPEC.md). AI features are opt-in and off by default. The app does not include a network client. Buy Me a Coffee and the other Skeptacular Apps link open in your default browser.
+The product spec is [SPEC.md](SPEC.md). AI features are opt-in and off by default. The app does not include a network client. Leave a tip and the other Skeptacular Apps link open in your default browser.
 
 ## Why Active Clipboard
 
@@ -17,7 +17,7 @@ The work moves by copy and paste: a prompt in one chat, a snippet in an editor, 
 - **Local-first.** History, snippets, and packs stay in Application Support. Nothing is uploaded.
 - **Secret-safe.** Password managers and concealed pasteboard types are ignored. Detected tokens are masked, kept out of packs and snippets, and expire.
 
-It is free. A five-dollar coffee is optional and is the only way to pay.
+It is free. A tip is optional.
 
 ## Install
 
@@ -52,7 +52,7 @@ Until that tap exists, install from GitHub Releases.
 - Paste transforms: plain text, trim/collapse whitespace, upper/lower/title case, strip URL tracking parameters, pretty-print JSON, minify JSON, Markdown code fence, Markdown blockquote, list to comma line, and comma line to list.
 - Snippet library with `{{variables}}` and built-ins `{{clipboard}}`, `{{date}}`, and `{{selection}}`. Snippets are Markdown files with YAML front matter. Any non-sensitive clip can be promoted in one step.
 - Context packs from two or more clips. Templates: **Plain bundle** and **Handoff / Task Record** (Requester, Desired outcome, Sources, Acceptance criteria, Boundaries, Blocker rule, Receipts).
-- A permanent **Buy me a coffee ($5)** item, and **Also from Skeptacular Apps**. After real use (100 successful pastes, or 14 days from first launch, whichever comes first) a one-time card offers the same coffee link. Either choice hides it forever.
+- A permanent **Leave a tip** item, and **Also from Skeptacular Apps**. After real use (100 successful pastes, or 14 days from first launch, whichever comes first) a one-time card offers the same tip link. Either choice hides it forever.
 
 ## Build from source
 
@@ -171,13 +171,13 @@ Storage is local, under:
 | `images/` | PNG bytes for image clips |
 | `snippets/*.md` | Prompt library |
 | `packs/*.json` | Saved context packs |
-| `settings.json` | Hotkey, retention, denylist, AI endpoint, first-launch time, successful paste count, and whether the coffee nudge was dismissed. No API key field |
+| `settings.json` | Hotkey, retention, denylist, AI endpoint, first-launch time, successful paste count, and whether the tip nudge was dismissed. No API key field |
 
 The app does not ship a network client. `URLSession` is not used. With default settings the AI gate refuses every request. Turning AI on in Settings only records an endpoint; this build still does not send clipboard text anywhere, and the Settings screen says so.
 
-**Buy me a coffee ($5)** and **Also from Skeptacular Apps** are ordinary links. Choosing one asks macOS to open the URL in your default browser (`NSWorkspace.open`). Active Clipboard does not fetch the page, and clipboard contents are not attached. The coffee URL is the single constant `Brand.buyMeACoffeeURL` (`https://buymeacoffee.com/skeptacularapps`). The cross-promo URL is `Brand.alsoFromURL`. There is no other payment method.
+**Leave a tip** and **Also from Skeptacular Apps** are ordinary links. Choosing one asks macOS to open the URL in your default browser (`NSWorkspace.open`). Active Clipboard does not fetch the page, and clipboard contents are not attached. The tip URL is the single constant `Brand.tipURL` (`https://skeptacularapps.com/tip`). The cross-promo URL is `Brand.alsoFromURL`.
 
-The coffee nudge is decided on this Mac from `settings.json`: 100 successful pastes (a clip, snippet, or pack you chose to paste) or 14 days after the first launch recorded by this version, whichever comes first. **Buy a coffee** and **Not now** both set `coffeeNudgeDismissedForever`. Nothing about that choice leaves the machine.
+The tip nudge is decided on this Mac from `settings.json`: 100 successful pastes (a clip, snippet, or pack you chose to paste) or 14 days after the first launch recorded by this version, whichever comes first. **Leave a tip** and **Not now** both set `tipNudgeDismissedForever`. Nothing about that choice leaves the machine. A dismissal stored by a previous version of this setting still counts.
 
 Clips are never stored when the pasteboard carries:
 
@@ -221,7 +221,7 @@ The first launch seeds one handoff snippet if the folder is empty. The folder is
 
 ## Verification
 
-`swift test` on Linux (Ubuntu 24.04, Swift 6.4.1) passed: 72 tests. That run compiled `ActiveClipboardCore`, including the coffee-nudge rules (paste count, the 14-day clock, and dismissed-forever) and loading older `settings.json` files that do not have those keys.
+`swift test` on Linux (Ubuntu 24.04, Swift 6.4.1) passed: 73 tests. That run compiled `ActiveClipboardCore`, including the tip-nudge rules (paste count, the 14-day clock, and dismissed-forever), loading older `settings.json` files that do not have those keys, and keeping a dismissal stored by a previous version.
 
 The menu bar app target was not compiled here. This environment is Linux, so AppKit, SwiftUI, the hotkey, and `scripts/build-app.sh` were not exercised. That script exits with a message on non-Mac hosts. A version tag runs it on the macOS release workflow.
 
