@@ -117,12 +117,12 @@ final class AppModel: ObservableObject {
         onShowSettings?()
     }
 
-    var showsCoffeeNudge: Bool {
-        TipJarNudge.isEligible(
+    var showsTipNudge: Bool {
+        TipNudge.isEligible(
             successfulPasteCount: settings.successfulPasteCount,
             firstLaunchAt: settings.firstLaunchAt,
             now: Date(),
-            dismissedForever: settings.coffeeNudgeDismissedForever
+            dismissedForever: settings.tipNudgeDismissedForever
         )
     }
 
@@ -135,15 +135,15 @@ final class AppModel: ObservableObject {
         updateSettings { $0.successfulPasteCount += 1 }
     }
 
-    func dismissCoffeeNudge() {
-        guard !settings.coffeeNudgeDismissedForever else { return }
-        updateSettings { $0.coffeeNudgeDismissedForever = true }
+    func dismissTipNudge() {
+        guard !settings.tipNudgeDismissedForever else { return }
+        updateSettings { $0.tipNudgeDismissedForever = true }
     }
 
-    /// Opens the tip jar in the default browser and retires the one-time nudge.
-    func openBuyMeACoffee() {
-        ExternalLinks.open(Brand.buyMeACoffeeURL)
-        dismissCoffeeNudge()
+    /// Opens the tip page in the default browser and retires the one-time nudge.
+    func openTip() {
+        ExternalLinks.open(Brand.tipURL)
+        dismissTipNudge()
     }
 
     func openAlsoFromSkeptacularApps() {

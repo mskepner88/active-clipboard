@@ -1,11 +1,11 @@
 import XCTest
 @testable import ActiveClipboardCore
 
-final class TipJarNudgeTests: XCTestCase {
+final class TipNudgeTests: XCTestCase {
     private let launch = Fixtures.date("2026-01-01T00:00:00Z")
 
     func testHiddenBeforeEitherThreshold() {
-        let almostTwoWeeks = launch.addingTimeInterval(TipJarNudge.dayLength * 14 - 1)
+        let almostTwoWeeks = launch.addingTimeInterval(TipNudge.dayLength * 14 - 1)
         XCTAssertFalse(eligible(pastes: 0, at: launch))
         XCTAssertFalse(eligible(pastes: 99, at: launch))
         XCTAssertFalse(eligible(pastes: 99, at: almostTwoWeeks))
@@ -19,21 +19,21 @@ final class TipJarNudgeTests: XCTestCase {
     }
 
     func testDayThresholdShowsAtFourteenDaysWithNoPastes() {
-        let exact = launch.addingTimeInterval(TipJarNudge.dayLength * 14)
-        let later = launch.addingTimeInterval(TipJarNudge.dayLength * 20)
+        let exact = launch.addingTimeInterval(TipNudge.dayLength * 14)
+        let later = launch.addingTimeInterval(TipNudge.dayLength * 20)
         XCTAssertTrue(eligible(pastes: 0, at: exact))
         XCTAssertTrue(eligible(pastes: 3, at: later))
     }
 
     func testWhicheverThresholdComesFirst() {
-        let oneDayLater = launch.addingTimeInterval(TipJarNudge.dayLength)
+        let oneDayLater = launch.addingTimeInterval(TipNudge.dayLength)
         XCTAssertTrue(eligible(pastes: 100, at: oneDayLater))
         XCTAssertFalse(eligible(pastes: 1, at: oneDayLater))
-        XCTAssertTrue(eligible(pastes: 0, at: launch.addingTimeInterval(TipJarNudge.dayLength * 14)))
+        XCTAssertTrue(eligible(pastes: 0, at: launch.addingTimeInterval(TipNudge.dayLength * 14)))
     }
 
     func testDismissedForeverHidesTheNudge() {
-        let longAfter = launch.addingTimeInterval(TipJarNudge.dayLength * 40)
+        let longAfter = launch.addingTimeInterval(TipNudge.dayLength * 40)
         XCTAssertFalse(eligible(pastes: 100, at: launch, dismissedForever: true))
         XCTAssertFalse(eligible(pastes: 0, at: longAfter, dismissedForever: true))
         XCTAssertFalse(eligible(pastes: 500, at: longAfter, dismissedForever: true))
@@ -41,7 +41,7 @@ final class TipJarNudgeTests: XCTestCase {
     }
 
     func testMissingFirstLaunchDoesNotStartTheDayClock() {
-        XCTAssertFalse(eligible(pastes: 0, at: launch.addingTimeInterval(TipJarNudge.dayLength * 30), firstLaunchAt: nil))
+        XCTAssertFalse(eligible(pastes: 0, at: launch.addingTimeInterval(TipNudge.dayLength * 30), firstLaunchAt: nil))
         XCTAssertFalse(eligible(pastes: -1, at: launch))
     }
 
@@ -53,19 +53,23 @@ final class TipJarNudgeTests: XCTestCase {
         var settings = AppSettings.default
         settings.successfulPasteCount = 100
         settings.firstLaunchAt = launch
-        settings.coffeeNudgeDismissedForever = true
+        settings.tipNudgeDismissedForever = true
         try store.saveSettings(settings)
+
+        let saved = try String(contentsOf: store.settingsURL, encoding: .utf8)
+        XCTAssertTrue(saved.contains("\"tipNudgeDismissedForever\""))
+        XCTAssertFalse(saved.contains("coffeeNudgeDismissedForever"))
 
         let loaded = try AppStore(root: root).loadSettings()
         XCTAssertEqual(loaded.successfulPasteCount, 100)
         XCTAssertEqual(loaded.firstLaunchAt, launch)
-        XCTAssertTrue(loaded.coffeeNudgeDismissedForever)
+        XCTAssertTrue(loaded.tipNudgeDismissedForever)
         XCTAssertFalse(
-            TipJarNudge.isEligible(
+            TipNudge.isEligible(
                 successfulPasteCount: loaded.successfulPasteCount,
                 firstLaunchAt: loaded.firstLaunchAt,
-                now: launch.addingTimeInterval(TipJarNudge.dayLength * 14),
-                dismissedForever: loaded.coffeeNudgeDismissedForever
+                now: launch.addingTimeInterval(TipNudge.dayLength * 14),
+                dismissedForever: loaded.tipNudgeDismissedForever
             )
         )
 
@@ -73,24 +77,58 @@ final class TipJarNudgeTests: XCTestCase {
         var object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         object.removeValue(forKey: "successfulPasteCount")
         object.removeValue(forKey: "firstLaunchAt")
-        object.removeValue(forKey: "coffeeNudgeDismissedForever")
+        object.removeValue(forKey: "tipNudgeDismissedForever")
         let stripped = try JSONSerialization.data(withJSONObject: object)
         try stripped.write(to: store.settingsURL, options: .atomic)
 
         let legacy = try AppStore(root: root).loadSettings()
         XCTAssertEqual(legacy.successfulPasteCount, 0)
         XCTAssertNil(legacy.firstLaunchAt)
-        XCTAssertFalse(legacy.coffeeNudgeDismissedForever)
+        XCTAssertFalse(legacy.tipNudgeDismissedForever)
         XCTAssertEqual(legacy.hotkey, .ctrlShiftSpace)
         XCTAssertEqual(legacy.retentionCount, AppSettings.default.retentionCount)
         XCTAssertFalse(
-            TipJarNudge.isEligible(
+            TipNudge.isEligible(
                 successfulPasteCount: legacy.successfulPasteCount,
                 firstLaunchAt: legacy.firstLaunchAt,
                 now: launch,
-                dismissedForever: legacy.coffeeNudgeDismissedForever
+                dismissedForever: legacy.tipNudgeDismissedForever
             )
         )
+    }
+
+    func testOldCoffeeNudgeKeyStillCountsAsDismissed() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("active-clipboard-\(UUID().uuidString)", isDirectory: true)
+        let store = try AppStore(root: root)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        var settings = AppSettings.default
+        settings.successfulPasteCount = 100
+        settings.firstLaunchAt = launch
+        try store.saveSettings(settings)
+
+        let data = try Data(contentsOf: store.settingsURL)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        object.removeValue(forKey: "tipNudgeDismissedForever")
+        object["coffeeNudgeDismissedForever"] = true
+        try JSONSerialization.data(withJSONObject: object).write(to: store.settingsURL, options: .atomic)
+
+        let loaded = try AppStore(root: root).loadSettings()
+        XCTAssertTrue(loaded.tipNudgeDismissedForever)
+        XCTAssertFalse(
+            TipNudge.isEligible(
+                successfulPasteCount: loaded.successfulPasteCount,
+                firstLaunchAt: loaded.firstLaunchAt,
+                now: launch,
+                dismissedForever: loaded.tipNudgeDismissedForever
+            )
+        )
+
+        object["tipNudgeDismissedForever"] = false
+        object["coffeeNudgeDismissedForever"] = true
+        try JSONSerialization.data(withJSONObject: object).write(to: store.settingsURL, options: .atomic)
+        let both = try AppStore(root: root).loadSettings()
+        XCTAssertTrue(both.tipNudgeDismissedForever)
     }
 
     func testBundleIdentifierMatchesInfoPlist() throws {
@@ -103,7 +141,11 @@ final class TipJarNudgeTests: XCTestCase {
         let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any])
         XCTAssertEqual(plist["CFBundleIdentifier"] as? String, Brand.bundleIdentifier)
         XCTAssertTrue(Brand.bundleIdentifier.hasPrefix("com.skeptacularapps."))
-        XCTAssertEqual(Brand.buyMeACoffeeURL.absoluteString, "https://buymeacoffee.com/skeptacularapps")
+        XCTAssertEqual(Brand.tipURL.absoluteString, "https://skeptacularapps.com/tip")
+        XCTAssertEqual(Brand.tipMenuTitle, "Leave a tip")
+        XCTAssertFalse(TipNudge.message.contains("$"))
+        XCTAssertFalse(TipNudge.message.localizedCaseInsensitiveContains("coffee"))
+        XCTAssertFalse(TipNudge.tipButtonTitle.localizedCaseInsensitiveContains("coffee"))
         XCTAssertEqual(Brand.homebrewTap, "skeptacularapps/tap")
         XCTAssertEqual(Brand.displayName, "Skeptacular Apps")
     }
@@ -118,7 +160,7 @@ final class TipJarNudgeTests: XCTestCase {
         firstLaunchAt: Date?,
         dismissedForever: Bool = false
     ) -> Bool {
-        TipJarNudge.isEligible(
+        TipNudge.isEligible(
             successfulPasteCount: pastes,
             firstLaunchAt: firstLaunchAt,
             now: now,
