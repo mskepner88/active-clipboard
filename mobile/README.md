@@ -1,4 +1,4 @@
-# Active Clipboard Snippets
+# Active Clipboard Keyboard
 
 A keyboard companion to the Mac app, for iPhone and Android. Skeptacular Apps. The brand slug is `skeptacularapps`.
 
@@ -11,7 +11,7 @@ iOS and Android block background clipboard reads, so this is not a clipboard his
 - A snippet you mark as secret, or one that contains a detected token, is shown as `••••••••` in the keyboard. Tapping it asks before inserting the real text.
 - Paste text into the app and it offers to save that paste as a snippet. A detected token is flagged as a secret.
 - Import and export `active-clipboard-snippets.json`. The file includes Markdown you can drop into the Mac app's `snippets` folder. See [docs/MOBILE-RELEASING.md](../docs/MOBILE-RELEASING.md).
-- The coffee nudge uses the Mac rules: 100 inserts, or 14 days after first launch, once. Buy Me a Coffee is `https://buymeacoffee.com/skeptacularapps`. There is also a link to Token Usage Monitor. Both live in the app, not in the keyboard.
+- The tip nudge uses the Mac rules: 100 inserts, or 14 days after first launch, once. The tip link is `Brand.tipURL`, `https://skeptacularapps.com/tip`. There is also a link to Token Usage Monitor. Both live in the app, not in the keyboard.
 
 ## iPhone
 

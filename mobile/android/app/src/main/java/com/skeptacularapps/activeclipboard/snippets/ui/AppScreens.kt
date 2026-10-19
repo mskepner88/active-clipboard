@@ -66,7 +66,7 @@ fun AppRoot(
     onExport: () -> Unit,
     onImport: () -> Unit,
     onPasteClipboard: () -> String?,
-    onOpenCoffee: () -> Unit,
+    onOpenTip: () -> Unit,
     onOpenTokenMonitor: () -> Unit,
 ) {
     var tab by remember { mutableStateOf(Tab.Snippets) }
@@ -133,9 +133,9 @@ fun AppRoot(
                     onOpen = { screen = Screen.SnippetEditor(it, null) },
                     onReviewPaste = { screen = Screen.SnippetEditor(null, it) },
                     onPasteClipboard = onPasteClipboard,
-                    onOpenCoffee = {
+                    onOpenTip = {
                         model.dismissNudge()
-                        onOpenCoffee()
+                        onOpenTip()
                     },
                 )
                 Tab.Packs -> PackList(padding, library.packs, onOpen = { screen = Screen.PackEditor(it) })
@@ -144,7 +144,7 @@ fun AppRoot(
                     message = model.message,
                     onExport = onExport,
                     onImport = onImport,
-                    onOpenCoffee = onOpenCoffee,
+                    onOpenTip = onOpenTip,
                     onOpenTokenMonitor = onOpenTokenMonitor,
                     onClearMessage = model::clearMessage,
                 )
@@ -160,7 +160,7 @@ private fun SnippetList(
     onOpen: (Snippet) -> Unit,
     onReviewPaste: (String) -> Unit,
     onPasteClipboard: () -> String?,
-    onOpenCoffee: () -> Unit,
+    onOpenTip: () -> Unit,
 ) {
     var paste by remember { mutableStateOf("") }
     val library = model.library
@@ -170,7 +170,7 @@ private fun SnippetList(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text("Active Clipboard", style = MaterialTheme.typography.headlineSmall)
+            Text("Active Clipboard Keyboard", style = MaterialTheme.typography.headlineSmall)
             Text("Snippets from ${Brand.displayName}", style = MaterialTheme.typography.bodyMedium)
         }
         if (library.nudgeIsEligible(Instant.now())) {
@@ -179,7 +179,7 @@ private fun SnippetList(
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(TipJarNudge.message)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = onOpenCoffee) { Text(TipJarNudge.buyButtonTitle) }
+                            Button(onClick = onOpenTip) { Text(TipJarNudge.tipButtonTitle) }
                             TextButton(onClick = model::dismissNudge) { Text(TipJarNudge.dismissButtonTitle) }
                         }
                     }
@@ -375,14 +375,14 @@ private fun SettingsPane(
     message: String?,
     onExport: () -> Unit,
     onImport: () -> Unit,
-    onOpenCoffee: () -> Unit,
+    onOpenTip: () -> Unit,
     onOpenTokenMonitor: () -> Unit,
     onClearMessage: () -> Unit,
 ) {
     LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text("Settings", style = MaterialTheme.typography.headlineSmall) }
         item {
-            Text("Turn on the Active Clipboard keyboard in system settings, then switch to it from a text field. It inserts snippets you save here. It does not use the network, and this app does not ask for an internet permission.")
+            Text("Turn on Active Clipboard Keyboard in system settings, then switch to it from a text field. It inserts snippets you save here. It does not use the network, and this app does not ask for an internet permission.")
         }
         item {
             Text("Import and export a JSON file to move snippets to and from the Mac app. The file includes Markdown for each snippet, which is what the Mac app stores.")
@@ -403,9 +403,9 @@ private fun SettingsPane(
             Card {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(Brand.displayName, style = MaterialTheme.typography.titleMedium)
-                    Button(onClick = onOpenCoffee) { Text(Brand.buyMeACoffeeMenuTitle) }
+                    Button(onClick = onOpenTip) { Text(Brand.tipMenuTitle) }
                     TextButton(onClick = onOpenTokenMonitor) { Text("${Brand.alsoFromMenuTitle}: ${Brand.tokenUsageMonitorName}") }
-                    Text("Nothing you type is uploaded. Buy Me a Coffee opens in the browser.", style = MaterialTheme.typography.bodySmall)
+                    Text("Nothing you type is uploaded. Leave a tip opens in the browser.", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

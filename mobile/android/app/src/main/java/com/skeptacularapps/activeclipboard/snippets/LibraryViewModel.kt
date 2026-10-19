@@ -44,7 +44,7 @@ class LibraryViewModel(private val repository: LibraryRepository) : ViewModel() 
     }
 
     fun dismissNudge() {
-        update { it.copy(coffeeNudgeDismissedForever = true) }
+        update { it.copy(tipNudgeDismissedForever = true) }
     }
 
     fun exportJson(): String = SnippetExchange.exportData(library)

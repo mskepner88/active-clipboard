@@ -12,7 +12,7 @@ struct SettingsSupportView: View {
     var body: some View {
         Form {
             Section("Keyboard") {
-                Text("Add Active Clipboard in Settings → General → Keyboard → Keyboards. Leave Allow Full Access off. This keyboard has no network access and inserts snippets you save here.")
+                Text("Add Active Clipboard Keyboard in Settings → General → Keyboard → Keyboards. Leave Allow Full Access off. This keyboard has no network access and inserts snippets you save here.")
             }
             Section("Move snippets") {
                 Text("Export a JSON file to take snippets to the Mac app. The file includes the Markdown each snippet would have in the Mac snippet folder. Import that JSON, or a Mac .md snippet, back onto this iPhone.")
@@ -29,13 +29,13 @@ struct SettingsSupportView: View {
                 }
             }
             Section(Brand.displayName) {
-                Button(Brand.buyMeACoffeeMenuTitle) {
-                    UIApplication.shared.open(Brand.buyMeACoffeeURL)
+                Button(Brand.tipMenuTitle) {
+                    UIApplication.shared.open(Brand.tipURL)
                 }
                 Button("\(Brand.alsoFromMenuTitle): Token Usage Monitor") {
                     UIApplication.shared.open(Brand.alsoFromURL)
                 }
-                Text("Active Clipboard is free. Buy Me a Coffee opens in your browser. Nothing you type is uploaded.")
+                Text("Active Clipboard Keyboard is free. Leave a tip opens in your browser. Nothing you type is uploaded.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

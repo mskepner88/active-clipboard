@@ -54,9 +54,9 @@ struct RootView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(TipJarNudge.message)
                         HStack {
-                            Button(TipJarNudge.buyButtonTitle) {
+                            Button(TipJarNudge.tipButtonTitle) {
                                 model.dismissNudge()
-                                UIApplication.shared.open(Brand.buyMeACoffeeURL)
+                                UIApplication.shared.open(Brand.tipURL)
                             }
                             .buttonStyle(.borderedProminent)
                             Button(TipJarNudge.dismissButtonTitle) {

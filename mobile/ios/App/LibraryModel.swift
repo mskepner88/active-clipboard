@@ -37,7 +37,7 @@ final class LibraryModel: ObservableObject {
     }
 
     func dismissNudge() {
-        update { $0.coffeeNudgeDismissedForever = true }
+        update { $0.tipNudgeDismissedForever = true }
     }
 
     func importData(_ data: Data) {
@@ -58,8 +58,8 @@ final class LibraryModel: ObservableObject {
         var copy = library
         let disk = LibraryStore.load(from: fileURL)
         copy.successfulInsertCount = max(copy.successfulInsertCount, disk.successfulInsertCount)
-        if disk.coffeeNudgeDismissedForever {
-            copy.coffeeNudgeDismissedForever = true
+        if disk.tipNudgeDismissedForever {
+            copy.tipNudgeDismissedForever = true
         }
         block(&copy)
         library = copy

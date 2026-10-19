@@ -11,9 +11,9 @@ swift = "\n".join(path.read_text() for path in root.rglob("*.swift"))
 plist = (root / "Info.plist").read_text()
 if not re.search(r"<key>RequestsOpenAccess</key>\s*<false\s*/>", plist):
     raise SystemExit("Keyboard Info.plist must set RequestsOpenAccess to false.")
-for banned in ("buymeacoffee", "URLSession", "http://", "https://", "UIApplication.shared.open"):
+for banned in ("buymeacoffee", "ko-fi", "kofi", "URLSession", "http://", "https://", "UIApplication.shared.open"):
     if banned in swift:
-        raise SystemExit(f"Keyboard source contains {banned!r}. The coffee link stays in the app.")
+        raise SystemExit(f"Keyboard source contains {banned!r}. The tip link stays in the app.")
 print("Keyboard privacy check passed.")
 PY
 

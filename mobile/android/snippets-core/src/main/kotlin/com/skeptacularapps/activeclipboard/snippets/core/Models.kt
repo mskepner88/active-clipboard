@@ -43,7 +43,7 @@ data class StoredLibrary(
     val packs: List<ContextPack> = emptyList(),
     val successfulInsertCount: Int = 0,
     val firstLaunchAt: String? = null,
-    val coffeeNudgeDismissedForever: Boolean = false,
+    val tipNudgeDismissedForever: Boolean = false,
     val didSeed: Boolean = false,
 )
 

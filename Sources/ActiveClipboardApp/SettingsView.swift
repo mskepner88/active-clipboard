@@ -88,11 +88,11 @@ struct SettingsView: View {
 
             Section("About") {
                 Text("Active Clipboard is free software from \(Brand.displayName).")
-                Button(Brand.buyMeACoffeeMenuTitle) {
-                    model.openBuyMeACoffee()
+                Button(Brand.tipMenuTitle) {
+                    model.openTip()
                 }
                 .buttonStyle(.link)
-                Text(Brand.buyMeACoffeeURL.absoluteString)
+                Text(Brand.tipURL.absoluteString)
                     .font(.caption)
                     .textSelection(.enabled)
                     .foregroundStyle(.secondary)
@@ -100,7 +100,7 @@ struct SettingsView: View {
                     model.openAlsoFromSkeptacularApps()
                 }
                 .buttonStyle(.link)
-                Text("Coffee and the other \(Brand.displayName) link open in your default browser. Active Clipboard has no network client and does not send clipboard contents with them.")
+                Text("The tip link and the other \(Brand.displayName) link open in your default browser. Active Clipboard has no network client and does not send clipboard contents with them.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

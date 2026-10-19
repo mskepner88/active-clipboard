@@ -9,7 +9,7 @@ public struct StoredLibrary: Codable, Equatable {
     public var packs: [ContextPack]
     public var successfulInsertCount: Int
     public var firstLaunchAt: Date?
-    public var coffeeNudgeDismissedForever: Bool
+    public var tipNudgeDismissedForever: Bool
     /// True after the first launch has had a chance to add the sample snippet.
     public var didSeed: Bool
 
@@ -19,7 +19,7 @@ public struct StoredLibrary: Codable, Equatable {
         packs: [ContextPack] = [],
         successfulInsertCount: Int = 0,
         firstLaunchAt: Date? = nil,
-        coffeeNudgeDismissedForever: Bool = false,
+        tipNudgeDismissedForever: Bool = false,
         didSeed: Bool = false
     ) {
         self.snippets = snippets
@@ -27,7 +27,7 @@ public struct StoredLibrary: Codable, Equatable {
         self.packs = packs
         self.successfulInsertCount = successfulInsertCount
         self.firstLaunchAt = firstLaunchAt
-        self.coffeeNudgeDismissedForever = coffeeNudgeDismissedForever
+        self.tipNudgeDismissedForever = tipNudgeDismissedForever
         self.didSeed = didSeed
     }
 
@@ -37,7 +37,9 @@ public struct StoredLibrary: Codable, Equatable {
         case packs
         case successfulInsertCount
         case firstLaunchAt
-        case coffeeNudgeDismissedForever
+        case tipNudgeDismissedForever
+        /// Libraries written before the tip rename.
+        case legacyTipNudgeDismissedForever = "coffeeNudgeDismissedForever"
         case didSeed
     }
 
@@ -48,8 +50,21 @@ public struct StoredLibrary: Codable, Equatable {
         packs = try container.decodeIfPresent([ContextPack].self, forKey: .packs) ?? []
         successfulInsertCount = try container.decodeIfPresent(Int.self, forKey: .successfulInsertCount) ?? 0
         firstLaunchAt = try container.decodeIfPresent(Date.self, forKey: .firstLaunchAt)
-        coffeeNudgeDismissedForever = try container.decodeIfPresent(Bool.self, forKey: .coffeeNudgeDismissedForever) ?? false
+        let tipDismissed = try container.decodeIfPresent(Bool.self, forKey: .tipNudgeDismissedForever) ?? false
+        let legacyDismissed = try container.decodeIfPresent(Bool.self, forKey: .legacyTipNudgeDismissedForever) ?? false
+        tipNudgeDismissedForever = tipDismissed || legacyDismissed
         didSeed = try container.decodeIfPresent(Bool.self, forKey: .didSeed) ?? false
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(snippets, forKey: .snippets)
+        try container.encode(secretIDs, forKey: .secretIDs)
+        try container.encode(packs, forKey: .packs)
+        try container.encode(successfulInsertCount, forKey: .successfulInsertCount)
+        try container.encodeIfPresent(firstLaunchAt, forKey: .firstLaunchAt)
+        try container.encode(tipNudgeDismissedForever, forKey: .tipNudgeDismissedForever)
+        try container.encode(didSeed, forKey: .didSeed)
     }
 }
 
@@ -140,7 +155,7 @@ public extension StoredLibrary {
             successfulPasteCount: successfulInsertCount,
             firstLaunchAt: firstLaunchAt,
             now: now,
-            dismissedForever: coffeeNudgeDismissedForever
+            dismissedForever: tipNudgeDismissedForever
         )
     }
 

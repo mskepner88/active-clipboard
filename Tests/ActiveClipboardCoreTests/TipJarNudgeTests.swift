@@ -53,24 +53,34 @@ final class TipJarNudgeTests: XCTestCase {
         var settings = AppSettings.default
         settings.successfulPasteCount = 100
         settings.firstLaunchAt = launch
-        settings.coffeeNudgeDismissedForever = true
+        settings.tipNudgeDismissedForever = true
         try store.saveSettings(settings)
 
         let loaded = try AppStore(root: root).loadSettings()
         XCTAssertEqual(loaded.successfulPasteCount, 100)
         XCTAssertEqual(loaded.firstLaunchAt, launch)
-        XCTAssertTrue(loaded.coffeeNudgeDismissedForever)
+        XCTAssertTrue(loaded.tipNudgeDismissedForever)
         XCTAssertFalse(
             TipJarNudge.isEligible(
                 successfulPasteCount: loaded.successfulPasteCount,
                 firstLaunchAt: loaded.firstLaunchAt,
                 now: launch.addingTimeInterval(TipJarNudge.dayLength * 14),
-                dismissedForever: loaded.coffeeNudgeDismissedForever
+                dismissedForever: loaded.tipNudgeDismissedForever
             )
         )
 
         let data = try Data(contentsOf: store.settingsURL)
         var object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(object["tipNudgeDismissedForever"] as? Bool, true)
+        XCTAssertNil(object["coffeeNudgeDismissedForever"])
+        object.removeValue(forKey: "tipNudgeDismissedForever")
+        object["coffeeNudgeDismissedForever"] = true
+        let renamed = try JSONSerialization.data(withJSONObject: object)
+        try renamed.write(to: store.settingsURL, options: .atomic)
+
+        let fromOldKey = try AppStore(root: root).loadSettings()
+        XCTAssertTrue(fromOldKey.tipNudgeDismissedForever)
+
         object.removeValue(forKey: "successfulPasteCount")
         object.removeValue(forKey: "firstLaunchAt")
         object.removeValue(forKey: "coffeeNudgeDismissedForever")
@@ -80,7 +90,7 @@ final class TipJarNudgeTests: XCTestCase {
         let legacy = try AppStore(root: root).loadSettings()
         XCTAssertEqual(legacy.successfulPasteCount, 0)
         XCTAssertNil(legacy.firstLaunchAt)
-        XCTAssertFalse(legacy.coffeeNudgeDismissedForever)
+        XCTAssertFalse(legacy.tipNudgeDismissedForever)
         XCTAssertEqual(legacy.hotkey, .ctrlShiftSpace)
         XCTAssertEqual(legacy.retentionCount, AppSettings.default.retentionCount)
         XCTAssertFalse(
@@ -88,7 +98,7 @@ final class TipJarNudgeTests: XCTestCase {
                 successfulPasteCount: legacy.successfulPasteCount,
                 firstLaunchAt: legacy.firstLaunchAt,
                 now: launch,
-                dismissedForever: legacy.coffeeNudgeDismissedForever
+                dismissedForever: legacy.tipNudgeDismissedForever
             )
         )
     }
@@ -103,7 +113,7 @@ final class TipJarNudgeTests: XCTestCase {
         let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any])
         XCTAssertEqual(plist["CFBundleIdentifier"] as? String, Brand.bundleIdentifier)
         XCTAssertTrue(Brand.bundleIdentifier.hasPrefix("com.skeptacularapps."))
-        XCTAssertEqual(Brand.buyMeACoffeeURL.absoluteString, "https://buymeacoffee.com/skeptacularapps")
+        XCTAssertEqual(Brand.tipURL.absoluteString, "https://skeptacularapps.com/tip")
         XCTAssertEqual(Brand.homebrewTap, "skeptacularapps/tap")
         XCTAssertEqual(Brand.displayName, "Skeptacular Apps")
     }

@@ -1,6 +1,6 @@
 # Releasing Active Clipboard
 
-Active Clipboard is free software from Skeptacular Apps. The only payment method is Buy Me a Coffee: `https://buymeacoffee.com/skeptacularapps`. A release does not add a network client.
+Active Clipboard is free software from Skeptacular Apps. The only payment method is a tip through GitHub Sponsors: `https://skeptacularapps.com/tip`. A release does not add a network client.
 
 The bundle id is `com.skeptacularapps.ActiveClipboard` (`Brand.bundleIdentifier` and `AppBundle/Info.plist`). It has not shipped under another id.
 

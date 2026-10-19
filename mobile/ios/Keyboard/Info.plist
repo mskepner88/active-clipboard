@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Active Clipboard</string>
+	<string>Active Clipboard Keyboard</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>

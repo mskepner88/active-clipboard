@@ -24,6 +24,8 @@ class LibraryTest {
             .filter { it.extension == "kt" }
             .joinToString("\n") { it.readText() }
         assertFalse(ime.contains("buymeacoffee", ignoreCase = true))
+        assertFalse(ime.contains("ko-fi", ignoreCase = true))
+        assertFalse(ime.contains("kofi", ignoreCase = true))
         assertFalse(ime.contains("token-usage-monitor"))
         assertFalse(ime.contains("http://"))
         assertFalse(ime.contains("https://"))
@@ -121,10 +123,10 @@ class LibraryTest {
     @Test
     fun exchangeFixtureRoundTripsAndImportDoesNotResetTheNudge() {
         val fixture = repoFile("mobile/fixtures/exchange.json").readText()
-        var library = StoredLibrary(successfulInsertCount = 4, coffeeNudgeDismissedForever = true)
+        var library = StoredLibrary(successfulInsertCount = 4, tipNudgeDismissedForever = true)
         library = SnippetExchange.merging(fixture, library)
         assertEquals(4, library.successfulInsertCount)
-        assertTrue(library.coffeeNudgeDismissedForever)
+        assertTrue(library.tipNudgeDismissedForever)
         assertEquals(1, library.snippets.size)
         assertTrue(LibraryEditing.isFlagged(library, "550E8400-E29B-41D4-A716-446655440000"))
         assertEquals(KeyboardPolicy.mask, SnippetPreview.subtitle(library.snippets[0].body, true))
@@ -173,11 +175,17 @@ class LibraryTest {
         assertTrue(library.snippets.isEmpty())
         library = library.copy(successfulInsertCount = TipJarNudge.pasteThreshold)
         assertTrue(library.nudgeIsEligible(start))
-        library = library.copy(successfulInsertCount = 0, coffeeNudgeDismissedForever = false)
+        library = library.copy(successfulInsertCount = 0, tipNudgeDismissedForever = false)
         assertTrue(library.nudgeIsEligible(start.plusMillis(TipJarNudge.dayThreshold.toLong() * TipJarNudge.dayLengthMillis)))
-        assertFalse(library.copy(coffeeNudgeDismissedForever = true).nudgeIsEligible(fourteenDaysAfter(start)))
+        assertFalse(library.copy(tipNudgeDismissedForever = true).nudgeIsEligible(fourteenDaysAfter(start)))
         val encoded = LibraryStore.encode(library.recordInsert())
         assertEquals(1, LibraryStore.decode(encoded).successfulInsertCount)
+        val legacy = LibraryStore.decode("""{"coffeeNudgeDismissedForever":true,"successfulInsertCount":2}""")
+        assertTrue(legacy.tipNudgeDismissedForever)
+        assertEquals(2, legacy.successfulInsertCount)
+        val rewritten = LibraryStore.encode(legacy)
+        assertTrue(rewritten.contains("tipNudgeDismissedForever"))
+        assertFalse(rewritten.contains("coffeeNudgeDismissedForever"))
     }
 
     private fun repoFile(path: String): File {

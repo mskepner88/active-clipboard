@@ -8,7 +8,10 @@ final class SnippetsKitTests: XCTestCase {
         XCTAssertFalse(KeyboardPolicy.usesNetwork)
         XCTAssertEqual(KeyboardPolicy.bundleIdentifier, "com.skeptacularapps.ActiveClipboard.Snippets")
         XCTAssertEqual(KeyboardPolicy.appGroupID, "group.com.skeptacularapps.ActiveClipboard.Snippets")
-        XCTAssertEqual(Brand.buyMeACoffeeURL.absoluteString, "https://buymeacoffee.com/skeptacularapps")
+        XCTAssertEqual(Brand.tipURL.absoluteString, "https://skeptacularapps.com/tip")
+        XCTAssertEqual(Brand.tipMenuTitle, "Leave a tip")
+        XCTAssertEqual(TipJarNudge.tipButtonTitle, "Leave a tip")
+        XCTAssertFalse(TipJarNudge.message.localizedCaseInsensitiveContains("coffee"))
         XCTAssertEqual(Brand.alsoFromURL.absoluteString, "https://github.com/mskepner88/token-usage-monitor")
     }
 
@@ -120,7 +123,7 @@ final class SnippetsKitTests: XCTestCase {
         let now = date("2026-10-16T15:04:00Z")
         var library = StoredLibrary()
         library.successfulInsertCount = 4
-        library.coffeeNudgeDismissedForever = true
+        library.tipNudgeDismissedForever = true
         let kept = SnippetDrafting.make(title: "Keep me", body: "local", now: now)
         LibraryEditing.upsert(draft: kept, in: &library)
 
@@ -139,7 +142,7 @@ final class SnippetsKitTests: XCTestCase {
         library = try SnippetExchange.merging(array, into: library)
         XCTAssertEqual(library.snippets.count, 2)
         XCTAssertEqual(library.successfulInsertCount, 4)
-        XCTAssertTrue(library.coffeeNudgeDismissedForever)
+        XCTAssertTrue(library.tipNudgeDismissedForever)
 
         let leaked = Snippet(
             id: UUID(uuidString: "44444444-4444-4444-4444-444444444444")!,
@@ -179,11 +182,22 @@ final class SnippetsKitTests: XCTestCase {
         library.successfulInsertCount = TipJarNudge.pasteThreshold
         XCTAssertTrue(library.nudgeIsEligible(now: start))
         library.successfulInsertCount = 0
-        library.coffeeNudgeDismissedForever = false
+        library.tipNudgeDismissedForever = false
         let later = start.addingTimeInterval(TimeInterval(TipJarNudge.dayThreshold) * TipJarNudge.dayLength)
         XCTAssertTrue(library.nudgeIsEligible(now: later))
-        library.coffeeNudgeDismissedForever = true
+        library.tipNudgeDismissedForever = true
         XCTAssertFalse(library.nudgeIsEligible(now: later))
+    }
+
+    func testOldDismissedKeyStillHidesTheNudge() throws {
+        let legacy = Data("{\"coffeeNudgeDismissedForever\":true,\"successfulInsertCount\":2}".utf8)
+        let library = try LibraryCoding.decoder().decode(StoredLibrary.self, from: legacy)
+        XCTAssertTrue(library.tipNudgeDismissedForever)
+        XCTAssertEqual(library.successfulInsertCount, 2)
+        XCTAssertFalse(library.nudgeIsEligible(now: Date()))
+        let encoded = try XCTUnwrap(JSONSerialization.jsonObject(with: LibraryCoding.encoder().encode(library)) as? [String: Any])
+        XCTAssertEqual(encoded["tipNudgeDismissedForever"] as? Bool, true)
+        XCTAssertNil(encoded["coffeeNudgeDismissedForever"])
     }
 
     func testStoreRoundTripKeepsSecretsMaskedInPreview() throws {

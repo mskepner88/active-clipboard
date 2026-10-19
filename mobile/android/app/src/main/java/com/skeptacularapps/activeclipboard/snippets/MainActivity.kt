@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
                         importLauncher.launch(arrayOf("application/json", "text/plain", "text/markdown", "*/*"))
                     },
                     onPasteClipboard = { readClipboard() },
-                    onOpenCoffee = { openExternal(Brand.buyMeACoffeeURL) },
+                    onOpenTip = { openExternal(Brand.tipURL) },
                     onOpenTokenMonitor = { openExternal(Brand.alsoFromURL) },
                 )
             }

@@ -1,11 +1,13 @@
 package com.skeptacularapps.activeclipboard.snippets.core
 
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonPrimitive
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
@@ -13,8 +15,8 @@ object TipJarNudge {
     const val pasteThreshold = 100
     const val dayThreshold = 14
     const val dayLengthMillis = 86_400_000L
-    const val message = "Active Clipboard is free. If it's saved you some time, a $5 coffee keeps it that way."
-    const val buyButtonTitle = "Buy a coffee"
+    const val message = "Active Clipboard is free. If it's saved you some time, a tip keeps it that way."
+    const val tipButtonTitle = "Leave a tip"
     const val dismissButtonTitle = "Not now"
 
     fun isEligible(
@@ -242,7 +244,7 @@ fun StoredLibrary.recordInsert(): StoredLibrary = copy(successfulInsertCount = s
 
 fun StoredLibrary.nudgeIsEligible(now: Instant): Boolean {
     val start = firstLaunchAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
-    return TipJarNudge.isEligible(successfulInsertCount, start, now, coffeeNudgeDismissedForever)
+    return TipJarNudge.isEligible(successfulInsertCount, start, now, tipNudgeDismissedForever)
 }
 
 object SnippetExchange {
@@ -353,8 +355,22 @@ object LibraryStore {
         return LibraryJson.json.encodeToString(normalized)
     }
 
-    fun decode(text: String): StoredLibrary =
-        runCatching { LibraryJson.json.decodeFromString<StoredLibrary>(text) }.getOrElse { StoredLibrary() }
+    fun decode(text: String): StoredLibrary = runCatching {
+        val element = LibraryJson.json.parseToJsonElement(text)
+        val objectValue = element as? JsonObject ?: return@runCatching StoredLibrary()
+        LibraryJson.json.decodeFromJsonElement(StoredLibrary.serializer(), migrateDismissedKey(objectValue))
+    }.getOrElse { StoredLibrary() }
+
+    private fun migrateDismissedKey(source: JsonObject): JsonObject {
+        val legacyKey = "coffeeNudgeDismissedForever"
+        if (!source.containsKey(legacyKey)) return source
+        val legacy = source[legacyKey]?.jsonPrimitive?.booleanOrNull == true
+        val current = source["tipNudgeDismissedForever"]?.jsonPrimitive?.booleanOrNull == true
+        val content = source.toMutableMap()
+        content.remove(legacyKey)
+        content["tipNudgeDismissedForever"] = JsonPrimitive(legacy || current)
+        return JsonObject(content)
+    }
 }
 
 /** Fourteen 24-hour periods, matching `TipJarNudge.dayLength` on the Mac. */
