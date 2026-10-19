@@ -21,6 +21,14 @@ public enum StoreError: Error, Equatable {
     case message(String)
 }
 
+extension StoreError: LocalizedError {
+    public var errorDescription: String? {
+        switch self {
+        case .message(let text): return text
+        }
+    }
+}
+
 public final class AppStore {
     public let root: URL
 
@@ -42,12 +50,13 @@ public final class AppStore {
     // MARK: Settings
 
     public func loadSettings() -> AppSettings {
-        guard let data = try? Data(contentsOf: settingsURL),
-              let settings = try? JSONFiles.decoder().decode(AppSettings.self, from: data)
-        else {
+        do {
+            let data = try Data(contentsOf: settingsURL)
+            return try JSONFiles.decoder().decode(AppSettings.self, from: data)
+        } catch {
+            NSLog("Active Clipboard: could not read settings (\(error.localizedDescription)); using defaults")
             return .default
         }
-        return settings
     }
 
     public func saveSettings(_ settings: AppSettings) throws {
@@ -57,9 +66,14 @@ public final class AppStore {
     // MARK: History
 
     public func loadClips(now: Date = Date()) -> [Clip] {
-        guard let data = try? Data(contentsOf: historyURL),
-              let decoded = try? JSONFiles.decoder().decode([Clip].self, from: data)
-        else {
+        let decoded: [Clip]
+        do {
+            let data = try Data(contentsOf: historyURL)
+            decoded = try JSONFiles.decoder().decode([Clip].self, from: data)
+        } catch let error where (error as? CocoaError)?.code == .fileNoSuchFile {
+            return []
+        } catch {
+            NSLog("Active Clipboard: could not read history (\(error.localizedDescription)); starting empty")
             return []
         }
         let fresh = decoded.filter { clip in
@@ -230,11 +244,21 @@ public final class AppStore {
         var snippets: [Snippet] = []
         var errors: [String] = []
         for file in files where file.pathExtension.lowercased() == "md" {
-            guard let data = try? Data(contentsOf: file), let text = String(data: data, encoding: .utf8) else {
-                errors.append("\(file.lastPathComponent) is not UTF-8 text")
-                continue
+            do {
+                let data = try Data(contentsOf: file)
+                guard let text = String(data: data, encoding: .utf8) else {
+                    errors.append("\(file.lastPathComponent) is not UTF-8 text")
+                    continue
+                }
+                let snippet = SnippetMarkdown.parse(text, filename: file.lastPathComponent, now: now)
+                guard !snippet.body.isEmpty else {
+                    errors.append("\(file.lastPathComponent) is empty")
+                    continue
+                }
+                snippets.append(snippet)
+            } catch {
+                errors.append("\(file.lastPathComponent) could not be read (\(error.localizedDescription))")
             }
-            snippets.append(SnippetMarkdown.parse(text, filename: file.lastPathComponent, now: now))
         }
         snippets.sort { lhs, rhs in
             if lhs.updatedAt != rhs.updatedAt { return lhs.updatedAt > rhs.updatedAt }
@@ -332,6 +356,10 @@ enum JSONFiles {
 
     static func write<T: Encodable>(_ value: T, to url: URL) throws {
         let data = try encoder().encode(value)
-        try data.write(to: url, options: .atomic)
+        do {
+            try data.write(to: url, options: .atomic)
+        } catch {
+            throw StoreError.message("Could not save \(url.lastPathComponent). Check that the folder exists and you have permission to write to it. (\(error.localizedDescription))")
+        }
     }
 }

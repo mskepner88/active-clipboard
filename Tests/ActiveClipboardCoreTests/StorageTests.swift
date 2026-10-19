@@ -18,6 +18,18 @@ final class StorageTests: XCTestCase {
         super.tearDown()
     }
 
+    func testSaveFailureGivesActionableMessage() throws {
+        let missing = root.appendingPathComponent("gone", isDirectory: true)
+        XCTAssertThrowsError(try JSONFiles.write([Clip](), to: missing.appendingPathComponent("history.json"))) { error in
+            guard case StoreError.message(let text) = error else {
+                return XCTFail("expected StoreError.message, got \(error)")
+            }
+            XCTAssertTrue(text.contains("Could not save history.json"))
+            XCTAssertTrue(text.contains("permission"))
+            XCTAssertEqual((error as NSError).localizedDescription, text)
+        }
+    }
+
     func testHistorySurvivesReloadAndPinsSortFirst() throws {
         let older = Fixtures.date("2026-10-16T15:00:00Z")
         let newer = Fixtures.date("2026-10-16T15:05:00Z")
@@ -172,6 +184,23 @@ final class StorageTests: XCTestCase {
         XCTAssertEqual(packs[0].items[0].body, "Body")
         try store.deletePack(id: pack.id)
         XCTAssertTrue(store.loadPacks().isEmpty)
+    }
+
+    func testCorruptHistoryAndSettingsFallBackWithDiagnostics() throws {
+        try "not json".data(using: .utf8)!.write(to: store.historyURL)
+        XCTAssertTrue(store.loadClips().isEmpty)
+
+        try "{ broken".data(using: .utf8)!.write(to: store.settingsURL)
+        XCTAssertEqual(store.loadSettings(), .default)
+
+        let bad = store.snippetsURL.appendingPathComponent("bad.md")
+        try FileManager.default.createDirectory(at: store.snippetsURL, withIntermediateDirectories: true)
+        try "".data(using: .utf8)!.write(to: bad)
+        let loaded = store.loadSnippets()
+        XCTAssertTrue(loaded.snippets.isEmpty)
+        XCTAssertEqual(loaded.errors.count, 1)
+        XCTAssertTrue(loaded.errors[0].contains("bad.md"))
+        XCTAssertTrue(loaded.errors[0].contains("is empty"))
     }
 
     func testSearchFiltersByKindAndText() throws {

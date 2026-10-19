@@ -146,4 +146,46 @@ final class ClassifierTests: XCTestCase {
         XCTAssertNotEqual(result.primary, .sensitive)
         XCTAssertTrue(result.tags.contains(.sensitive))
     }
+
+    func testEmptyInputClassifiesAsPlainText() {
+        for input in [ClipInput(), ClipInput(plainText: "")] {
+            let result = Classifier.classify(input)
+            XCTAssertEqual(result.primary, .plainText)
+            XCTAssertFalse(result.isSensitive)
+            XCTAssertNil(result.language)
+            XCTAssertNil(result.colorHex)
+        }
+    }
+
+    func testWhitespaceOnlyInputClassifiesAsPlainText() {
+        for whitespace in ["   ", "\n\t \r\n", "\u{00A0}\u{2007}\u{202F}"] {
+            let result = Classifier.classify(ClipInput(plainText: whitespace))
+            XCTAssertEqual(result.primary, .plainText)
+            XCTAssertFalse(result.isSensitive)
+        }
+    }
+
+    func testWhitespaceWithImagePrefersImage() {
+        let result = Classifier.classify(ClipInput(plainText: "  \n ", hasImage: true))
+        XCTAssertEqual(result.primary, .image)
+    }
+
+    func testUnicodeTextStaysPlainText() {
+        for text in ["Grüße, Straße!", "你好世界", "مرحبا بالعالم", "🎉🚀", "e\u{0301}xample"] {
+            let result = Classifier.classify(ClipInput(plainText: text))
+            XCTAssertEqual(result.primary, .plainText)
+            XCTAssertFalse(result.isSensitive)
+        }
+    }
+
+    func testUnicodeURLStillClassifiesAsURL() {
+        let result = Classifier.classify(ClipInput(plainText: "https://exämple.com/päth"))
+        XCTAssertEqual(result.primary, .url)
+    }
+
+    func testUnicodeJSONStillClassifiesAsJSON() {
+        let result = Classifier.classify(ClipInput(plainText: "{\"key\": \"café\"}"))
+        XCTAssertEqual(result.primary, .json)
+        XCTAssertEqual(result.language, "json")
+    }
 }

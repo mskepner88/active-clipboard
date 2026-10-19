@@ -38,6 +38,23 @@ final class TransformTests: XCTestCase {
         XCTAssertEqual(Transforms.apply(.titleCase, to: TransformContext(plainText: "hello world")), "Hello World")
     }
 
+    func testCaseTransformsOnNonASCII() {
+        XCTAssertEqual(Transforms.apply(.uppercase, to: TransformContext(plainText: "straße")), "STRASSE")
+        XCTAssertEqual(Transforms.apply(.lowercase, to: TransformContext(plainText: "STRASSE")), "strasse")
+        XCTAssertEqual(Transforms.apply(.uppercase, to: TransformContext(plainText: "Ελληνικά")), "ΕΛΛΗΝΙΚΆ")
+        XCTAssertEqual(Transforms.apply(.lowercase, to: TransformContext(plainText: "ΕΛΛΗΝΙΚΆ")), "ελληνικά")
+        XCTAssertEqual(Transforms.apply(.titleCase, to: TransformContext(plainText: "straße")), "Straße")
+        XCTAssertEqual(Transforms.apply(.titleCase, to: TransformContext(plainText: "straße straße")), "Straße Straße")
+    }
+
+    func testTrimWhitespaceOnNonASCII() {
+        let output = Transforms.apply(
+            .trimWhitespace,
+            to: TransformContext(plainText: "  \u{00A0}  café   \n\n\n  naïve  \t ")
+        )
+        XCTAssertEqual(output, "café\n\nnaïve")
+    }
+
     func testStripURLTrackingKeepsRealQuery() {
         let input = "see https://example.com/a?utm_source=newsletter&id=2&fbclid=abc."
         let output = Transforms.apply(.stripURLTracking, to: TransformContext(plainText: input))
@@ -84,6 +101,44 @@ final class TransformTests: XCTestCase {
     func testNumberedListToComma() {
         let output = Transforms.apply(.listToComma, to: TransformContext(plainText: "1. alpha\n2. beta"))
         XCTAssertEqual(output, "alpha, beta")
+    }
+
+    func testEmptyStringAcrossTransforms() {
+        for id in TransformID.allCases {
+            let output = Transforms.apply(id, to: TransformContext(plainText: ""))
+            if id == .markdownCodeFence {
+                XCTAssertEqual(output, "```\n\n```\n")
+            } else if id == .markdownBlockquote {
+                XCTAssertEqual(output, ">")
+            } else {
+                XCTAssertTrue(output.isEmpty, "\(id) on empty string produced \(output.debugDescription)")
+            }
+        }
+    }
+
+    func testUnicodeCaseTransforms() {
+        XCTAssertEqual(Transforms.apply(.uppercase, to: TransformContext(plainText: "straße café")), "STRASSE CAFÉ")
+        XCTAssertEqual(Transforms.apply(.lowercase, to: TransformContext(plainText: "STRASSE CAFÉ")), "strasse café")
+        XCTAssertEqual(Transforms.apply(.titleCase, to: TransformContext(plainText: "naïve café")), "Naïve Café")
+    }
+
+    func testUnicodePreservedInWhitespaceAndJSON() {
+        let input = "  naïve   \n\n\n   café  "
+        XCTAssertEqual(Transforms.apply(.trimWhitespace, to: TransformContext(plainText: input)), "naïve\n\ncafé")
+        let json = "{\"emoji\":\"🎉\",\"text\":\"naïve café\"}"
+        XCTAssertEqual(Transforms.apply(.minifyJSON, to: TransformContext(plainText: json)), json)
+    }
+
+    func testSpecialCharactersInURLTrackingStrip() {
+        let input = "https://example.com/a?utm_source=x&path=%2Fmy%20page?q=1"
+        let output = Transforms.apply(.stripURLTracking, to: TransformContext(plainText: input))
+        XCTAssertEqual(output, "https://example.com/a?path=/my%20page?q%3D1")
+    }
+
+    func testCommaListWithUnicodeAndSpecialCharacters() {
+        let comma = "naïve, café, x=1+2, a;b"
+        let output = Transforms.apply(.commaToList, to: TransformContext(plainText: comma))
+        XCTAssertEqual(output, "- naïve\n- café\n- x=1+2\n- a;b")
     }
 
     func testJSONTransformsAreOfferedForJSON() {
