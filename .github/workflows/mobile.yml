@@ -1,0 +1,44 @@
+name: Mobile
+
+on:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile.yml"
+      - "Package.swift"
+      - "Sources/ActiveClipboardCore/**"
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile.yml"
+      - "Package.swift"
+      - "Sources/ActiveClipboardCore/**"
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test the shared snippet kit
+        run: swift test --filter ActiveClipboardSnippetsKitTests
+
+      - name: Build and test the iOS app unsigned
+        run: bash mobile/ios/ci.sh
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Unit tests and debug assemble
+        working-directory: mobile/android
+        run: chmod +x ./gradlew; ./gradlew test assembleDebug --stacktrace

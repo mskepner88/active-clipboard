@@ -7,13 +7,24 @@ import PackageDescription
 
 var products: [Product] = [
     .library(name: "ActiveClipboardCore", targets: ["ActiveClipboardCore"]),
+    .library(name: "ActiveClipboardSnippetsKit", targets: ["ActiveClipboardSnippetsKit"]),
 ]
 
 var targets: [Target] = [
     .target(name: "ActiveClipboardCore"),
+    .target(
+        name: "ActiveClipboardSnippetsKit",
+        dependencies: ["ActiveClipboardCore"],
+        path: "mobile/ios/SnippetsKit"
+    ),
     .testTarget(
         name: "ActiveClipboardCoreTests",
         dependencies: ["ActiveClipboardCore"]
+    ),
+    .testTarget(
+        name: "ActiveClipboardSnippetsKitTests",
+        dependencies: ["ActiveClipboardSnippetsKit"],
+        path: "mobile/ios/SnippetsKitTests"
     ),
 ]
 
@@ -31,6 +42,7 @@ let package = Package(
     name: "ActiveClipboard",
     platforms: [
         .macOS(.v14),
+        .iOS(.v16),
     ],
     products: products,
     targets: targets

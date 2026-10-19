@@ -148,6 +148,10 @@ Desired outcome: {{outcome}}
 
 The first launch seeds one handoff snippet if the folder is empty. The folder is plain files so you can put it in git yourself. Sync is not built in.
 
+## iPhone and Android
+
+Active Clipboard Snippets is a keyboard for the phone, because iOS and Android do not allow a background clipboard history. Snippets and context packs are managed in the app and inserted from the keyboard. The project lives in [`mobile/`](mobile/README.md). The keyboard does not use the network. Release steps and the store privacy label (Data Not Collected) are in [docs/MOBILE-RELEASING.md](docs/MOBILE-RELEASING.md).
+
 ## Verification
 
 `swift test` on Linux (Ubuntu 24.04, Swift 6.4.1) passed: 73 tests. That run compiled `ActiveClipboardCore`, including the tip-nudge rules (paste count, the 14-day clock, and dismissed-forever), loading older `settings.json` files that do not have those keys, and keeping a dismissal stored by a previous version.
