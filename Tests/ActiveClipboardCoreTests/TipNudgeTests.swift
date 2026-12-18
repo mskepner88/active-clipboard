@@ -141,7 +141,7 @@ final class TipNudgeTests: XCTestCase {
         let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any])
         XCTAssertEqual(plist["CFBundleIdentifier"] as? String, Brand.bundleIdentifier)
         XCTAssertTrue(Brand.bundleIdentifier.hasPrefix("com.skeptacularapps."))
-        XCTAssertEqual(Brand.tipURL.absoluteString, "https://skeptacularapps.com/tip")
+        XCTAssertEqual(Brand.tipURL.absoluteString, "https://skeptacularapps.com/give-thanks")
         XCTAssertEqual(Brand.tipMenuTitle, "Leave a tip")
         XCTAssertFalse(TipNudge.message.contains("$"))
         XCTAssertFalse(TipNudge.message.localizedCaseInsensitiveContains("coffee"))

@@ -1,6 +1,6 @@
 # Releasing Active Clipboard
 
-Active Clipboard is free software from Skeptacular Apps. Tips go through `https://skeptacularapps.com/tip` (`Brand.tipURL`). A release does not add a network client.
+Active Clipboard is free software from Skeptacular Apps. Tips go through `https://skeptacularapps.com/give-thanks` (`Brand.tipURL`). A release does not add a network client.
 
 The bundle id is `com.skeptacularapps.ActiveClipboard` (`Brand.bundleIdentifier` and `AppBundle/Info.plist`). It has not shipped under another id.
 

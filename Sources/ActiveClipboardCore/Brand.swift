@@ -6,7 +6,7 @@ public enum Brand {
     public static let displayName = "Skeptacular Apps"
 
     /// The only tip link. Change this one value to retarget it.
-    public static let tipURL = URL(string: "https://skeptacularapps.com/tip")!
+    public static let tipURL = URL(string: "https://skeptacularapps.com/give-thanks")!
 
     /// Cross-promo. Change this one value to point somewhere else.
     public static let alsoFromURL = URL(string: "https://github.com/mskepner88/token-usage-monitor")!
@@ -14,7 +14,7 @@ public enum Brand {
     public static let tipMenuTitle = "Leave a tip"
     public static let alsoFromMenuTitle = "Also from Skeptacular Apps"
 
-    /// Matches `CFBundleIdentifier` in AppBundle/Info.plist. Not yet shipped.
+    /// Matches `CFBundleIdentifier` in AppBundle/Info.plist.
     public static let bundleIdentifier = "com.skeptacularapps.ActiveClipboard"
 
     /// Future Homebrew tap. The cask template lives in packaging/active-clipboard.rb.

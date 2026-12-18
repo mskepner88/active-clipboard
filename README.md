@@ -1,6 +1,6 @@
 # Active Clipboard
 
-[Leave a tip](https://skeptacularapps.com/tip)
+[Leave a tip](https://skeptacularapps.com/give-thanks)
 
 A native macOS menu bar clipboard manager from **Skeptacular Apps**. It keeps history, classifies what you copy, offers deterministic paste transforms, stores a prompt/snippet library as Markdown, and assembles context packs you can paste into another tool.
 
@@ -175,7 +175,7 @@ Storage is local, under:
 
 The app does not ship a network client. `URLSession` is not used. With default settings the AI gate refuses every request. Turning AI on in Settings only records an endpoint; this build still does not send clipboard text anywhere, and the Settings screen says so.
 
-**Leave a tip** and **Also from Skeptacular Apps** are ordinary links. Choosing one asks macOS to open the URL in your default browser (`NSWorkspace.open`). Active Clipboard does not fetch the page, and clipboard contents are not attached. The tip URL is the single constant `Brand.tipURL` (`https://skeptacularapps.com/tip`). The cross-promo URL is `Brand.alsoFromURL`.
+**Leave a tip** and **Also from Skeptacular Apps** are ordinary links. Choosing one asks macOS to open the URL in your default browser (`NSWorkspace.open`). Active Clipboard does not fetch the page, and clipboard contents are not attached. The tip URL is the single constant `Brand.tipURL` (`https://skeptacularapps.com/give-thanks`). The cross-promo URL is `Brand.alsoFromURL`.
 
 The tip nudge is decided on this Mac from `settings.json`: 100 successful pastes (a clip, snippet, or pack you chose to paste) or 14 days after the first launch recorded by this version, whichever comes first. **Leave a tip** and **Not now** both set `tipNudgeDismissedForever`. Nothing about that choice leaves the machine. A dismissal stored by a previous version of this setting still counts.
 
